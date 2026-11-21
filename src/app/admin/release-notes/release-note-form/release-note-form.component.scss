@@ -1,0 +1,137 @@
+.required {
+  color: #dc3545;
+}
+
+.rn-preview-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #667085;
+  margin-bottom: 8px;
+}
+
+.rn-card {
+  background: #fff;
+  border: 1px solid #e0e0e0;
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: inset 3px 0 0 #7571f8;
+  position: sticky;
+  top: 12px;
+}
+
+.rn-card__meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 0.75rem;
+  color: #667085;
+}
+
+.rn-chip {
+  border-radius: 999px;
+  padding: 2px 9px;
+  font-weight: 600;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+
+  &--new {
+    background: rgba(117, 113, 248, 0.12);
+    color: #7571f8;
+  }
+
+  &--improved {
+    background: rgba(14, 165, 233, 0.12);
+    color: #0284c7;
+  }
+
+  &--fixed {
+    background: rgba(22, 163, 74, 0.12);
+    color: #16a34a;
+  }
+}
+
+.rn-card__module {
+  font-weight: 600;
+  color: #101828;
+}
+
+.rn-card__date {
+  margin-left: auto;
+}
+
+.rn-card__title {
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0 0 6px;
+  color: #000;
+}
+
+.rn-card__summary {
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: #667085;
+  margin: 0 0 10px;
+}
+
+.rn-card__media {
+  margin-bottom: 12px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid #e0e0e0;
+
+  img,
+  video {
+    display: block;
+    width: 100%;
+    max-height: 220px;
+    object-fit: cover;
+  }
+}
+
+.rn-card__highlights {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  li {
+    display: flex;
+    gap: 8px;
+    font-size: 0.85rem;
+    color: #101828;
+  }
+
+  i {
+    margin-top: 3px;
+    font-size: 0.7rem;
+    color: #7571f8;
+  }
+}
+
+.rn-card__actions {
+  display: flex;
+  gap: 8px;
+}
+
+.rn-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #7571f8;
+  color: #fff;
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-size: 0.8rem;
+  font-weight: 600;
+
+  &--info {
+    background: #0ea5e9;
+  }
+}

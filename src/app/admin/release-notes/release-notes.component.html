@@ -1,0 +1,190 @@
+<div>
+  <div class="p-1 m-2 fixed-card">
+    <div class="d-flex justify-content-between align-items-center">
+      <div
+        class="d-flex align-items-center justify-content-center pointer-cursor"
+        (click)="goBack()"
+      >
+        <span class="me-2 d-flex align-items-center">
+          <img src="../../../assets/images/icons/left-arrow.svg" alt="Back" />
+        </span>
+        <b><span class="back-btn-text">What's New (CRM release notes)</span></b>
+      </div>
+      <button
+        *ngIf="canWrite"
+        pButton
+        label="Add Release Note"
+        icon="pi pi-plus"
+        class="p-button-primary mb-2"
+        (click)="goToCreate()"
+      ></button>
+    </div>
+  </div>
+
+  <div class="m-2">
+    <p-table
+      [value]="notes"
+      [loading]="loading"
+      dataKey="id"
+      [paginator]="true"
+      [rows]="10"
+      [rowsPerPageOptions]="[10, 25, 50]"
+      [showCurrentPageReport]="true"
+      currentPageReportTemplate="Showing {first} to {last} of {totalRecords} release notes"
+      class="p-datatable-striped"
+      responsiveLayout="scroll"
+      styleClass="p-datatable-customers"
+    >
+      <ng-template pTemplate="caption">
+        <div class="row g-2 align-items-center">
+          <div class="col-md-4">
+            <div class="p-inputgroup">
+              <input
+                type="text"
+                pInputText
+                placeholder="Search title or module"
+                [(ngModel)]="search"
+                (keyup.enter)="load()"
+              />
+              <button
+                type="button"
+                pButton
+                class="p-button-primary"
+                icon="pi pi-search"
+                (click)="load()"
+              ></button>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <p-selectButton
+              [options]="statusOptions"
+              [(ngModel)]="status"
+              optionLabel="label"
+              optionValue="value"
+              (onChange)="load()"
+            ></p-selectButton>
+          </div>
+          <div class="col-md-2" *ngIf="search">
+            <button
+              pButton
+              type="button"
+              label="Clear"
+              icon="pi pi-times"
+              class="p-button-info p-button-sm"
+              (click)="clearSearch()"
+            ></button>
+          </div>
+        </div>
+      </ng-template>
+
+      <ng-template pTemplate="header">
+        <tr>
+          <th>Status</th>
+          <th>Release note</th>
+          <th>Type</th>
+          <th>Audience</th>
+          <th class="text-nowrap">Tour</th>
+          <th class="text-nowrap">Seen / Tour done</th>
+          <th class="text-nowrap">Published</th>
+          <th class="text-nowrap" *ngIf="canWrite">Actions</th>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="body" let-row>
+        <tr>
+          <td>
+            <span
+              class="badge"
+              [ngClass]="
+                row.status === 'published' ? 'bg-success' : 'bg-secondary'
+              "
+              >{{ row.status === "published" ? "Published" : "Draft" }}</span
+            >
+          </td>
+          <td style="min-width: 260px">
+            <span class="d-block fw-bold table-column-data">{{
+              row.title
+            }}</span>
+            <span class="d-block text-muted small" *ngIf="row.module">{{
+              row.module
+            }}</span>
+            <span class="table-column-data small">{{ row.summary }}</span>
+          </td>
+          <td>
+            <span class="rn-chip" [ngClass]="'rn-chip--' + row.category">{{
+              categoryLabel(row.category)
+            }}</span>
+          </td>
+          <td class="text-nowrap">
+            {{ row.audience === "admins" ? "Super Admins" : "All users" }}
+            <i
+              *ngIf="row.showPopup"
+              class="pi pi-window-maximize ms-1 text-muted"
+              pTooltip="Shown in the post-update popup"
+            ></i>
+          </td>
+          <td class="text-nowrap">
+            <code *ngIf="row.tourKey">{{ row.tourKey }}</code>
+            <span *ngIf="!row.tourKey" class="text-muted">—</span>
+          </td>
+          <td class="text-nowrap">
+            {{ row.seenCount || 0 }} / {{ row.tourDoneCount || 0 }}
+          </td>
+          <td class="text-nowrap">
+            {{
+              row.publishedAt
+                ? (row.publishedAt | date: "d MMM y, h:mm a")
+                : "—"
+            }}
+          </td>
+          <td class="text-nowrap" *ngIf="canWrite">
+            <button
+              pButton
+              type="button"
+              icon="pi pi-pencil"
+              class="p-button-text p-button-sm"
+              pTooltip="Edit"
+              (click)="goToEdit(row)"
+            ></button>
+            <button
+              pButton
+              type="button"
+              [icon]="
+                row.status === 'published' ? 'pi pi-eye-slash' : 'pi pi-send'
+              "
+              class="p-button-text p-button-sm"
+              [pTooltip]="
+                row.status === 'published'
+                  ? 'Unpublish (back to draft)'
+                  : 'Publish'
+              "
+              (click)="toggleStatus(row)"
+            ></button>
+            <button
+              pButton
+              type="button"
+              icon="pi pi-trash"
+              class="p-button-text p-button-sm p-button-danger"
+              pTooltip="Delete"
+              (click)="confirmDelete(row)"
+            ></button>
+          </td>
+        </tr>
+      </ng-template>
+
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td [attr.colspan]="canWrite ? 8 : 7" class="text-center fw-bold">
+            <img
+              alt="No Data"
+              src="../../../assets/images/menu/no-data.gif"
+              width="200"
+              height="200"
+            />
+            <p>No release notes yet</p>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+</div>

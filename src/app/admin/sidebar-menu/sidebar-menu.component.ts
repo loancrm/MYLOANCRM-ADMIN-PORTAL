@@ -196,6 +196,13 @@ export class SidebarMenuComponent implements OnChanges {
         condition: this.loggedInUserRole === 1,
       },
       {
+        // CRM release notes (header gift icon, popup, Knowledge Hub tab)
+        label: "What's New",
+        icon: 'gift',
+        route: 'whats-new',
+        condition: this.loggedInUserRole === 1 || this.loggedInUserRole === 2,
+      },
+      {
         label: 'Bureau Provider Settings',
         icon: 'shield-check',
         route: 'bureau-settings',
@@ -227,6 +234,12 @@ export class SidebarMenuComponent implements OnChanges {
         icon: 'layout-template',
         route: 'templates',
         condition: true,
+      },
+      {
+        label: 'Master Data',
+        icon: 'database',
+        route: 'master-data',
+        condition: this.loggedInUserRole === 1,
       },
       {
         label: 'Quick Links',

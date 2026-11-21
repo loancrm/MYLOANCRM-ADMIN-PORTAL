@@ -1,0 +1,252 @@
+<div>
+  <div class="p-1 m-2 fixed-card">
+    <div
+      class="d-flex align-items-center pointer-cursor"
+      (click)="goBack()"
+    >
+      <span class="me-2 d-flex align-items-center">
+        <img src="../../../../assets/images/icons/left-arrow.svg" alt="Back" />
+      </span>
+      <b
+        ><span class="back-btn-text">{{
+          editingId ? "Edit Release Note" : "Add Release Note"
+        }}</span></b
+      >
+    </div>
+  </div>
+
+  <div class="m-2" *ngIf="loading">
+    <div class="fixed-card p-4 text-center">
+      <i class="pi pi-spin pi-spinner" style="font-size: 2rem"></i>
+    </div>
+  </div>
+
+  <div class="m-2 row g-3" *ngIf="!loading">
+    <!-- Form -->
+    <div class="col-lg-7">
+      <form [formGroup]="form" class="fixed-card p-3 row g-3" (ngSubmit)="save(false)">
+        <div class="col-12">
+          <label class="form-label fw-semibold">Title <span class="required">*</span></label>
+          <input
+            pInputText
+            formControlName="title"
+            class="w-100"
+            maxlength="150"
+            placeholder="e.g. Share photos, videos and voice notes in Team Messenger"
+          />
+          <small class="p-error" *ngIf="form.get('title')?.invalid && form.get('title')?.touched"
+            >Title is required.</small
+          >
+        </div>
+
+        <div class="col-12">
+          <label class="form-label fw-semibold">Summary <span class="required">*</span></label>
+          <textarea
+            pInputTextarea
+            formControlName="summary"
+            rows="2"
+            class="w-100"
+            maxlength="500"
+            placeholder="One or two sentences: what changed and why it helps."
+          ></textarea>
+          <small class="p-error" *ngIf="form.get('summary')?.invalid && form.get('summary')?.touched"
+            >Summary is required.</small
+          >
+        </div>
+
+        <div class="col-12">
+          <label class="form-label fw-semibold">Highlights</label>
+          <textarea
+            pInputTextarea
+            formControlName="highlightsText"
+            rows="5"
+            class="w-100"
+            placeholder="One point per line, e.g.&#10;Attach documents up to 25 MB&#10;Edit a message within 15 minutes"
+          ></textarea>
+          <small class="text-muted">One point per line. Shown as a checklist on the card.</small>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label fw-semibold d-block">Type</label>
+          <p-selectButton
+            [options]="categoryOptions"
+            formControlName="category"
+            optionLabel="label"
+            optionValue="value"
+          ></p-selectButton>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Module</label>
+          <input
+            pInputText
+            formControlName="module"
+            class="w-100"
+            maxlength="60"
+            placeholder="e.g. Team Messenger"
+          />
+        </div>
+
+        <div class="col-12">
+          <label class="form-label fw-semibold">Screenshot / GIF / video URL</label>
+          <input
+            pInputText
+            formControlName="mediaUrl"
+            class="w-100"
+            placeholder="https://files.loancrm.org/…/messenger-media.gif"
+          />
+          <small class="p-error" *ngIf="form.get('mediaUrl')?.invalid"
+            >Must be a full https:// link.</small
+          >
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Guided tour</label>
+          <p-dropdown
+            [options]="tourOptions"
+            formControlName="tourKey"
+            optionLabel="label"
+            optionValue="value"
+            [editable]="true"
+            placeholder="No tour"
+            styleClass="w-100"
+          ></p-dropdown>
+          <small class="text-muted"
+            >Adds a "Show me how" button. New tours are added in the CRM code
+            first.</small
+          >
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">NEW tag on</label>
+          <p-dropdown
+            [options]="navKeyOptions"
+            formControlName="navKey"
+            optionLabel="label"
+            optionValue="value"
+            [editable]="true"
+            placeholder="No NEW tag"
+            styleClass="w-100"
+          ></p-dropdown>
+          <small class="text-muted">Shows for 14 days or until the user opens it.</small>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Open page (no tour)</label>
+          <input
+            pInputText
+            formControlName="route"
+            class="w-100"
+            placeholder="/user/leads"
+          />
+          <small class="text-muted">Used for an "Open" button when there is no tour.</small>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label fw-semibold d-block">Who sees it</label>
+          <p-selectButton
+            [options]="audienceOptions"
+            formControlName="audience"
+            optionLabel="label"
+            optionValue="value"
+          ></p-selectButton>
+        </div>
+
+        <div class="col-12">
+          <p-checkbox
+            formControlName="showPopup"
+            [binary]="true"
+            inputId="rn-popup"
+          ></p-checkbox>
+          <label for="rn-popup" class="ms-2">
+            Show in the "What's new" popup on the user's next visit
+          </label>
+        </div>
+
+        <div class="col-12 d-flex gap-2 justify-content-end">
+          <button
+            pButton
+            type="button"
+            label="Cancel"
+            class="p-button-info"
+            (click)="goBack()"
+          ></button>
+          <ng-container *ngIf="!editingId">
+            <button
+              pButton
+              type="submit"
+              label="Save as draft"
+              class="p-button-info"
+              [loading]="saving"
+            ></button>
+            <button
+              pButton
+              type="button"
+              label="Publish now"
+              icon="pi pi-send"
+              class="p-button-primary"
+              [loading]="saving"
+              (click)="save(true)"
+            ></button>
+          </ng-container>
+          <button
+            *ngIf="editingId"
+            pButton
+            type="submit"
+            label="Save changes"
+            class="p-button-primary"
+            [loading]="saving"
+          ></button>
+        </div>
+        <div class="col-12" *ngIf="editingId && currentStatus === 'published'">
+          <small class="text-muted"
+            ><i class="pi pi-info-circle me-1"></i>This note is live. Changes
+            show to users straight away; users who already saw it won't get the
+            popup again.</small
+          >
+        </div>
+      </form>
+    </div>
+
+    <!-- Live preview: mirrors the card in the CRM's What's New drawer -->
+    <div class="col-lg-5">
+      <div class="rn-preview-label">Preview (as CRM users see it)</div>
+      <article class="rn-card">
+        <header class="rn-card__meta">
+          <span class="rn-chip" [ngClass]="'rn-chip--' + form.value.category">{{
+            form.value.category === "improved"
+              ? "Improved"
+              : form.value.category === "fixed"
+                ? "Fixed"
+                : "New"
+          }}</span>
+          <span class="rn-card__module" *ngIf="form.value.module">{{
+            form.value.module
+          }}</span>
+          <span class="rn-card__date">Today</span>
+        </header>
+        <h3 class="rn-card__title">{{ form.value.title || "Title" }}</h3>
+        <p class="rn-card__summary">
+          {{ form.value.summary || "Summary of what changed." }}
+        </p>
+        <div class="rn-card__media" *ngIf="form.value.mediaUrl && form.get('mediaUrl')?.valid">
+          <img *ngIf="!isVideo" [src]="form.value.mediaUrl" alt="" />
+          <video *ngIf="isVideo" [src]="form.value.mediaUrl" muted loop autoplay playsinline></video>
+        </div>
+        <ul class="rn-card__highlights" *ngIf="highlights.length">
+          <li *ngFor="let h of highlights">
+            <i class="pi pi-check"></i><span>{{ h }}</span>
+          </li>
+        </ul>
+        <div class="rn-card__actions">
+          <span class="rn-btn" *ngIf="form.value.tourKey"
+            ><i class="pi pi-play"></i> Show me how</span
+          >
+          <span class="rn-btn rn-btn--info" *ngIf="!form.value.tourKey && form.value.route"
+            >Open <i class="pi pi-arrow-right"></i
+          ></span>
+        </div>
+      </article>
+    </div>
+  </div>
+</div>

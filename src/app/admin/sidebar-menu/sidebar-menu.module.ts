@@ -30,6 +30,7 @@ import {
   NotebookPen,
   Megaphone,
   ShieldCheck,
+  Gift,
 } from 'lucide-angular';
 @NgModule({
   declarations: [SidebarMenuComponent],
@@ -63,6 +64,7 @@ import {
       NotebookPen,
       Megaphone,
       ShieldCheck,
+      Gift,
     }),
   ],
   exports: [SidebarMenuComponent],

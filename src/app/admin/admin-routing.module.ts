@@ -109,6 +109,14 @@ const routes: Routes = [
           ),
       },
       {
+        // What's New: release notes + tours shown to CRM users
+        path: 'whats-new',
+        loadChildren: () =>
+          import('./release-notes/release-notes.module').then(
+            (m) => m.ReleaseNotesModule,
+          ),
+      },
+      {
         path: 'bureau-settings',
         loadChildren: () =>
           import('./bureau-settings/bureau-settings.module').then(
