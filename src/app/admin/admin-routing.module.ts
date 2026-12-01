@@ -56,6 +56,14 @@ const routes: Routes = [
           import('./payments/payments.module').then((m) => m.PaymentsModule),
       },
       {
+        // Activity log analytics (roles 1 and 2; role 2 = assigned accounts only)
+        path: 'activity-analytics',
+        loadChildren: () =>
+          import('./activity-analytics/activity-analytics.module').then(
+            (m) => m.ActivityAnalyticsModule,
+          ),
+      },
+      {
         path: 'contact-submissions',
         loadChildren: () =>
           import('./contact-submissions/contact-submissions.module').then(

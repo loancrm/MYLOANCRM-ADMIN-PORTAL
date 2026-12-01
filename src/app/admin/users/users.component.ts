@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, Input, OnInit, ViewChild } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { Table } from 'primeng/table';
@@ -11,6 +11,8 @@ import { ToastService } from 'src/app/services/toast.service';
   styleUrl: './users.component.scss'
 })
 export class UsersComponent implements OnInit {
+  /** true when rendered as a tab inside Settings (hides the back/title bar). */
+  @Input() embedded = false;
   users: any = [];
   loading = false;
   userNameToSearch: any;

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { Location } from '@angular/common';
 @Component({
   selector: 'app-quick-links',
@@ -6,6 +6,8 @@ import { Location } from '@angular/common';
   styleUrl: './quick-links.component.scss'
 })
 export class QuickLinksComponent {
+  /** true when rendered as a tab inside Settings (hides the back/title bar). */
+  @Input() embedded = false;
 
   // ── Copy toast ────────────────────────────────────────────────────────────
   showCopyToast = false;

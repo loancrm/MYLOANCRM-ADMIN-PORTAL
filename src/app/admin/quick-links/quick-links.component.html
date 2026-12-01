@@ -1,6 +1,6 @@
 <div class="quick-links-wrapper">
-  <!-- Header -->
-  <div class="p-1 m-2 fixed-card">
+  <!-- Header (hidden when embedded as a Settings tab) -->
+  <div class="p-1 m-2 fixed-card" *ngIf="!embedded">
     <div class="d-flex justify-content-between">
       <div
         class="d-flex align-items-center justify-content-center pointer-cursor"

@@ -1,7 +1,8 @@
 <div>
   <div class="p-1 m-2 fixed-card">
-    <div class="d-flex justify-content-between">
+    <div class="d-flex" [ngClass]="embedded ? 'justify-content-end' : 'justify-content-between'">
       <div
+        *ngIf="!embedded"
         class="d-flex align-items-center justify-content-center pointer-cursor"
         (click)="goBack()"
       >

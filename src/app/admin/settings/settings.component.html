@@ -1,8 +1,10 @@
-
 <!-- settings.component.html -->
 <div class="p-1 m-2 fixed-card">
   <div class="d-flex justify-content-between">
-    <div class="d-flex align-items-center justify-content-center pointer-cursor" (click)="goBack()">
+    <div
+      class="d-flex align-items-center justify-content-center pointer-cursor"
+      (click)="goBack()"
+    >
       <span class="me-2 d-flex align-items-center">
         <img src="../../../assets/images/icons/left-arrow.svg" alt="Back" />
       </span>
@@ -12,35 +14,53 @@
 </div>
 
 <div class="m-2">
-  <p-tabView>
-
+  <p-tabView [(activeIndex)]="activeTabIndex" (onChange)="onTabChange($event)">
     <!-- ══════════════════════════════════════════════════════════
          TAB 1 – REMARKS
     ══════════════════════════════════════════════════════════ -->
     <p-tabPanel header="Remarks">
-
       <div class="d-flex justify-content-end mb-2">
-        <button pButton type="button" class="p-button-primary" icon="pi pi-plus"
-          label="Add Remark" (click)="openRemarkDialog()">
-        </button>
+        <button
+          pButton
+          type="button"
+          class="p-button-primary"
+          icon="pi pi-plus"
+          label="Add Remark"
+          (click)="openRemarkDialog()"
+        ></button>
       </div>
 
-      <p-table #remarksTable [value]="remarks" [lazy]="true"
-        (onLazyLoad)="loadRemarks($event)" [totalRecords]="remarksCount"
-        [loading]="loading" [rows]="10" [paginator]="true"
-        [rowsPerPageOptions]="[10, 25, 50]" [showCurrentPageReport]="true"
+      <p-table
+        #remarksTable
+        [value]="remarks"
+        [lazy]="true"
+        (onLazyLoad)="loadRemarks($event)"
+        [totalRecords]="remarksCount"
+        [loading]="loading"
+        [rows]="10"
+        [paginator]="true"
+        [rowsPerPageOptions]="[10, 25, 50]"
+        [showCurrentPageReport]="true"
         currentPageReportTemplate="Showing {first} to {last} of {totalRecords} Remarks"
-        sortField="createdAt" [sortOrder]="-1"
-        class="p-datatable-striped" styleClass="p-datatable-customers"
-        responsiveLayout="scroll">
-
+        sortField="createdAt"
+        [sortOrder]="-1"
+        class="p-datatable-striped"
+        styleClass="p-datatable-customers"
+        responsiveLayout="scroll"
+      >
         <ng-template pTemplate="caption">
           <div class="row">
             <div class="col-md-3 mt-2 no-padding-small">
-              <p-dropdown [options]="statusFilterOptions" [(ngModel)]="selectedStatusFilter"
-                optionLabel="label" optionValue="value" placeholder="Filter by Status"
-                [style]="{ width: '100%' }" (onChange)="onStatusFilterChange($event)"
-                appendTo="body">
+              <p-dropdown
+                [options]="statusFilterOptions"
+                [(ngModel)]="selectedStatusFilter"
+                optionLabel="label"
+                optionValue="value"
+                placeholder="Filter by Status"
+                [style]="{ width: '100%' }"
+                (onChange)="onStatusFilterChange($event)"
+                appendTo="body"
+              >
               </p-dropdown>
             </div>
           </div>
@@ -48,11 +68,17 @@
 
         <ng-template pTemplate="header">
           <tr>
-            <th pSortableColumn="remarkId" class="text-nowrap">ID <p-sortIcon field="remarkId"></p-sortIcon></th>
-            <th pSortableColumn="displayName" class="text-nowrap">Remark Name <p-sortIcon field="displayName"></p-sortIcon></th>
+            <th pSortableColumn="remarkId" class="text-nowrap">
+              ID <p-sortIcon field="remarkId"></p-sortIcon>
+            </th>
+            <th pSortableColumn="displayName" class="text-nowrap">
+              Remark Name <p-sortIcon field="displayName"></p-sortIcon>
+            </th>
             <th class="text-nowrap">Lead Status</th>
             <th class="text-nowrap">Status</th>
-            <th pSortableColumn="createdAt" class="text-nowrap">Created At <p-sortIcon field="createdAt"></p-sortIcon></th>
+            <th pSortableColumn="createdAt" class="text-nowrap">
+              Created At <p-sortIcon field="createdAt"></p-sortIcon>
+            </th>
             <th class="text-nowrap">Actions</th>
           </tr>
         </ng-template>
@@ -63,29 +89,56 @@
             <td>{{ remark.displayName }}</td>
             <td>{{ getTypeName(remark.status) }}</td>
             <td>
-              <span class="status-badge"
-                [ngClass]="{ 'status-active': remark.remarkInternalStatus == 1, 'status-inactive': remark.remarkInternalStatus == 2 }">
+              <span
+                class="status-badge"
+                [ngClass]="{
+                  'status-active': remark.remarkInternalStatus == 1,
+                  'status-inactive': remark.remarkInternalStatus == 2,
+                }"
+              >
                 <span class="status-dot"></span>
-                {{ remark.remarkInternalStatus == 1 ? 'Active' : 'Inactive' }}
+                {{ remark.remarkInternalStatus == 1 ? "Active" : "Inactive" }}
               </span>
             </td>
             <td>{{ remark.createdAt | date }}</td>
             <td>
               <div class="d-flex align-items-center">
-                <img alt="Edit" src="../../../assets/images/icons/edit.svg" width="24px" height="24px"
-                  class="me-2" style="cursor: pointer" (click)="openRemarkDialog(remark)"
-                  pTooltip="Edit Remark" tooltipPosition="top" />
-                <button [matMenuTriggerFor]="remarkMenu" style="all: unset; cursor: pointer"
-                  pTooltip="Actions" tooltipPosition="top">
-                  <img src="assets/images/icons/menu.svg" width="24" height="24" />
+                <img
+                  alt="Edit"
+                  src="../../../assets/images/icons/edit.svg"
+                  width="24px"
+                  height="24px"
+                  class="me-2"
+                  style="cursor: pointer"
+                  (click)="openRemarkDialog(remark)"
+                  pTooltip="Edit Remark"
+                  tooltipPosition="top"
+                />
+                <button
+                  [matMenuTriggerFor]="remarkMenu"
+                  style="all: unset; cursor: pointer"
+                  pTooltip="Actions"
+                  tooltipPosition="top"
+                >
+                  <img
+                    src="assets/images/icons/menu.svg"
+                    width="24"
+                    height="24"
+                  />
                 </button>
                 <mat-menu #remarkMenu="matMenu">
-                  <button mat-menu-item *ngIf="remark.remarkInternalStatus == 1"
-                    (click)="changeRemarkInternalStatus(remark.remarkId, 2)">
+                  <button
+                    mat-menu-item
+                    *ngIf="remark.remarkInternalStatus == 1"
+                    (click)="changeRemarkInternalStatus(remark.remarkId, 2)"
+                  >
                     <span>Mark as Inactive</span>
                   </button>
-                  <button mat-menu-item *ngIf="remark.remarkInternalStatus == 2"
-                    (click)="changeRemarkInternalStatus(remark.remarkId, 1)">
+                  <button
+                    mat-menu-item
+                    *ngIf="remark.remarkInternalStatus == 2"
+                    (click)="changeRemarkInternalStatus(remark.remarkId, 1)"
+                  >
                     <span>Mark as Active</span>
                   </button>
                 </mat-menu>
@@ -97,20 +150,23 @@
         <ng-template pTemplate="emptymessage">
           <tr>
             <td colspan="6" class="text-center fw-bold">
-              <img alt="No Data" src="../../../assets/images/menu/no-data.gif" width="200" height="200" />
+              <img
+                alt="No Data"
+                src="../../../assets/images/menu/no-data.gif"
+                width="200"
+                height="200"
+              />
               <p>No Remarks Found</p>
             </td>
           </tr>
         </ng-template>
       </p-table>
-
     </p-tabPanel>
 
     <!-- ══════════════════════════════════════════════════════════
          TAB 2 – TIME SLOTS
     ══════════════════════════════════════════════════════════ -->
     <p-tabPanel header="Time Slots">
-
       <!-- Max bookings per slot config card -->
       <!-- <div class="card mb-3 p-3" style="max-width:420px; border:1px solid #dee2e6; border-radius:8px;">
         <h6 class="fw-bold mb-3">
@@ -154,45 +210,68 @@
             decrementButtonClass="p-button-secondary"
             incrementButtonClass="p-button-secondary"
             incrementButtonIcon="pi pi-plus"
-            decrementButtonIcon="pi pi-minus">
+            decrementButtonIcon="pi pi-minus"
+          >
           </p-inputNumber>
         </div>
-         <div>
-          <button pButton label="Save" icon="pi pi-save"
+        <div>
+          <button
+            pButton
+            label="Save"
+            icon="pi pi-save"
             class="p-button-success"
-            (click)="saveSlotConfig()">
-          </button>
+            (click)="saveSlotConfig()"
+          ></button>
         </div>
-       
 
         <small class="slot-hint">
-          Each slot allows up to <strong>{{ maxUsersPerSlot }}</strong> booking(s).
-          Sales persons (role = Sales, status = Active) are auto-assigned on each booking.
-        </small>ll>
+          Each slot allows up to
+          <strong>{{ maxUsersPerSlot }}</strong> booking(s). Sales persons (role
+          = Sales, status = Active) are auto-assigned on each booking. </small
+        >ll>
       </div>
 
       <!-- Add Slot -->
       <div class="d-flex justify-content-end mb-2">
-        <button pButton type="button" class="p-button-primary" icon="pi pi-plus"
-          label="Add Slot" (click)="openSlotDialog()">
-        </button>
+        <button
+          pButton
+          type="button"
+          class="p-button-primary"
+          icon="pi pi-plus"
+          label="Add Slot"
+          (click)="openSlotDialog()"
+        ></button>
       </div>
 
       <!-- Slots Table -->
-      <p-table #slotsTable [value]="slots" [lazy]="true"
-        (onLazyLoad)="loadSlots($event)" [totalRecords]="slotsCount"
-        [loading]="slotsLoading" [rows]="10" [paginator]="true"
-        [rowsPerPageOptions]="[10, 25, 50]" [showCurrentPageReport]="true"
+      <p-table
+        #slotsTable
+        [value]="slots"
+        [lazy]="true"
+        (onLazyLoad)="loadSlots($event)"
+        [totalRecords]="slotsCount"
+        [loading]="slotsLoading"
+        [rows]="10"
+        [paginator]="true"
+        [rowsPerPageOptions]="[10, 25, 50]"
+        [showCurrentPageReport]="true"
         currentPageReportTemplate="Showing {first} to {last} of {totalRecords} Slots"
-        class="p-datatable-striped" responsiveLayout="scroll">
-
+        class="p-datatable-striped"
+        responsiveLayout="scroll"
+      >
         <ng-template pTemplate="caption">
           <div class="row">
             <div class="col-md-3 mt-2">
-              <p-dropdown [options]="slotStatusFilterOptions" [(ngModel)]="selectedSlotStatusFilter"
-                optionLabel="label" optionValue="value" placeholder="Filter by Status"
-                [style]="{ width: '100%' }" (onChange)="onSlotStatusFilterChange($event)"
-                appendTo="body">
+              <p-dropdown
+                [options]="slotStatusFilterOptions"
+                [(ngModel)]="selectedSlotStatusFilter"
+                optionLabel="label"
+                optionValue="value"
+                placeholder="Filter by Status"
+                [style]="{ width: '100%' }"
+                (onChange)="onSlotStatusFilterChange($event)"
+                appendTo="body"
+              >
               </p-dropdown>
             </div>
           </div>
@@ -211,29 +290,60 @@
         <ng-template pTemplate="body" let-slot>
           <tr>
             <td>{{ slot.id }}</td>
-            <td><strong>{{ slot.slot_time }}</strong></td>
             <td>
-              <span class="status-badge"
-                [ngClass]="{ 'status-active': slot.status == 1, 'status-inactive': slot.status == 2 }">
+              <strong>{{ slot.slot_time }}</strong>
+            </td>
+            <td>
+              <span
+                class="status-badge"
+                [ngClass]="{
+                  'status-active': slot.status == 1,
+                  'status-inactive': slot.status == 2,
+                }"
+              >
                 <span class="status-dot"></span>
-                {{ slot.status == 1 ? 'Active' : 'Inactive' }}
+                {{ slot.status == 1 ? "Active" : "Inactive" }}
               </span>
             </td>
             <td>{{ slot.created_at | date }}</td>
             <td>
               <div class="d-flex align-items-center">
-                <img alt="Edit" src="../../../assets/images/icons/edit.svg" width="24px" height="24px"
-                  class="me-2" style="cursor: pointer" (click)="openSlotDialog(slot)"
-                  pTooltip="Edit Slot" tooltipPosition="top" />
-                <button [matMenuTriggerFor]="slotMenu" style="all: unset; cursor: pointer"
-                  pTooltip="Actions" tooltipPosition="top">
-                  <img src="assets/images/icons/menu.svg" width="24" height="24" />
+                <img
+                  alt="Edit"
+                  src="../../../assets/images/icons/edit.svg"
+                  width="24px"
+                  height="24px"
+                  class="me-2"
+                  style="cursor: pointer"
+                  (click)="openSlotDialog(slot)"
+                  pTooltip="Edit Slot"
+                  tooltipPosition="top"
+                />
+                <button
+                  [matMenuTriggerFor]="slotMenu"
+                  style="all: unset; cursor: pointer"
+                  pTooltip="Actions"
+                  tooltipPosition="top"
+                >
+                  <img
+                    src="assets/images/icons/menu.svg"
+                    width="24"
+                    height="24"
+                  />
                 </button>
                 <mat-menu #slotMenu="matMenu">
-                  <button mat-menu-item *ngIf="slot.status == 1" (click)="changeSlotStatus(slot.id, 2)">
+                  <button
+                    mat-menu-item
+                    *ngIf="slot.status == 1"
+                    (click)="changeSlotStatus(slot.id, 2)"
+                  >
                     <span>Mark as Inactive</span>
                   </button>
-                  <button mat-menu-item *ngIf="slot.status == 2" (click)="changeSlotStatus(slot.id, 1)">
+                  <button
+                    mat-menu-item
+                    *ngIf="slot.status == 2"
+                    (click)="changeSlotStatus(slot.id, 1)"
+                  >
                     <span>Mark as Active</span>
                   </button>
                 </mat-menu>
@@ -245,13 +355,17 @@
         <ng-template pTemplate="emptymessage">
           <tr>
             <td colspan="5" class="text-center fw-bold">
-              <img alt="No Data" src="../../../assets/images/menu/no-data.gif" width="200" height="200" />
+              <img
+                alt="No Data"
+                src="../../../assets/images/menu/no-data.gif"
+                width="200"
+                height="200"
+              />
               <p>No Slots Found</p>
             </td>
           </tr>
         </ng-template>
       </p-table>
-
     </p-tabPanel>
 
     <!-- ══════════════════════════════════════════════════════════
@@ -260,37 +374,51 @@
         right after the "Time Slots" </p-tabPanel> closing tag.
     ══════════════════════════════════════════════════════════ -->
     <p-tabPanel header="Payment Links">
-
       <!-- ── Create Payment Link button ─────────────────────── -->
       <div class="d-flex justify-content-end mb-2">
-        <button pButton type="button" class="p-button-primary" icon="pi pi-plus"
-          label="Create Payment Link" (click)="openPaymentLinkDialog()">
-        </button>
+        <button
+          pButton
+          type="button"
+          class="p-button-primary"
+          icon="pi pi-plus"
+          label="Create Payment Link"
+          (click)="openPaymentLinkDialog()"
+        ></button>
       </div>
 
       <!-- ── Filters row ────────────────────────────────────── -->
       <div class="row mb-3">
         <div class="col-md-3">
-          <p-dropdown [options]="plStatusFilterOptions"
+          <p-dropdown
+            [options]="plStatusFilterOptions"
             [(ngModel)]="selectedPlStatusFilter"
-            optionLabel="label" optionValue="value"
+            optionLabel="label"
+            optionValue="value"
             placeholder="Filter by Status"
             [style]="{ width: '100%' }"
             (onChange)="onPlStatusFilterChange($event)"
-            appendTo="body">
+            appendTo="body"
+          >
           </p-dropdown>
         </div>
       </div>
 
       <!-- ── Payment Links Table ────────────────────────────── -->
-      <p-table #plTable [value]="paymentLinks" [lazy]="true"
+      <p-table
+        #plTable
+        [value]="paymentLinks"
+        [lazy]="true"
         (onLazyLoad)="loadPaymentLinks($event)"
         [totalRecords]="paymentLinksCount"
-        [loading]="plLoading" [rows]="10" [paginator]="true"
-        [rowsPerPageOptions]="[10, 25, 50]" [showCurrentPageReport]="true"
+        [loading]="plLoading"
+        [rows]="10"
+        [paginator]="true"
+        [rowsPerPageOptions]="[10, 25, 50]"
+        [showCurrentPageReport]="true"
         currentPageReportTemplate="Showing {first} to {last} of {totalRecords} Payment Links"
-        class="p-datatable-striped" responsiveLayout="scroll">
-
+        class="p-datatable-striped"
+        responsiveLayout="scroll"
+      >
         <ng-template pTemplate="header">
           <tr>
             <th class="text-nowrap">ID</th>
@@ -305,39 +433,49 @@
           </tr>
         </ng-template>
 
-        <ng-template pTemplate="body" let-pl  let-rowIndex="rowIndex">
+        <ng-template pTemplate="body" let-pl let-rowIndex="rowIndex">
           <tr>
             <td>{{ rowIndex + 1 }}</td>
             <!-- <td>
               <span class="text-xs text-muted" style="font-size:11px;">{{ pl.id }}</span>
             </td> -->
             <!-- <td>{{ pl.description || '-' }}</td> -->
-             <td>{{ pl.customer?.name || '-' }}</td>
-             <td>{{ pl.customer?.contact ? ('+91 ' + pl.customer.contact) : '-' }}</td>
-            
+            <td>{{ pl.customer?.name || "-" }}</td>
+            <td>
+              {{ pl.customer?.contact ? "+91 " + pl.customer.contact : "-" }}
+            </td>
+
             <!-- <td>
               <div>{{ pl.customer?.name || '-' }}</div>
               <small class="text-muted">{{ pl.customer?.contact || '' }}</small>
             </td> -->
             <td>
-              <strong>{{ (pl.amount / 100) | currency:'INR':'symbol':'1.0-2' }}</strong>
+              <strong>{{
+                pl.amount / 100 | currency: "INR" : "symbol" : "1.0-2"
+              }}</strong>
             </td>
             <td>
-              <span class="status-badge"
+              <span
+                class="status-badge"
                 [ngClass]="{
-                  'status-active':   pl.status === 'created',
+                  'status-active': pl.status === 'created',
                   'status-inactive': pl.status === 'cancelled',
-                  'badge-paid':      pl.status === 'paid',
-                  'badge-expired':   pl.status === 'expired'
-                }">
+                  'badge-paid': pl.status === 'paid',
+                  'badge-expired': pl.status === 'expired',
+                }"
+              >
                 <span class="status-dot"></span>
                 {{ pl.status | titlecase }}
               </span>
             </td>
             <td>
-              {{ pl.expire_by ? (pl.expire_by * 1000 | date:'dd MMM yyyy, hh:mm a') : '-' }}
+              {{
+                pl.expire_by
+                  ? (pl.expire_by * 1000 | date: "dd MMM yyyy, hh:mm a")
+                  : "-"
+              }}
             </td>
-            <td>{{ pl.created_at * 1000 | date:'dd MMM yyyy' }}</td>
+            <td>{{ pl.created_at * 1000 | date: "dd MMM yyyy" }}</td>
             <!-- <td>
               <div class="d-flex align-items-center gap-2">
 
@@ -367,37 +505,55 @@
             </td> -->
             <td>
               <div class="d-flex align-items-center gap-2">
-
                 <!-- Copy Link -->
-                <button pButton class="p-button-text p-button-sm"
-                  pTooltip="Copy Link" tooltipPosition="top"
-                  (click)="copyPaymentLink(pl.short_url)">
+                <button
+                  pButton
+                  class="p-button-text p-button-sm"
+                  pTooltip="Copy Link"
+                  tooltipPosition="top"
+                  (click)="copyPaymentLink(pl.short_url)"
+                >
                   <lucide-icon name="copy" [size]="20"></lucide-icon>
                 </button>
 
                 <!-- Resend Notification -->
-                <button pButton class="p-button-text p-button-sm"
-                  pTooltip="Resend Notification" tooltipPosition="top"
-                  *ngIf="pl.status === 'created' || pl.status === 'partially_paid'"
-                  (click)="resendPaymentLinkNotification(pl.id)">
+                <button
+                  pButton
+                  class="p-button-text p-button-sm"
+                  pTooltip="Resend Notification"
+                  tooltipPosition="top"
+                  *ngIf="
+                    pl.status === 'created' || pl.status === 'partially_paid'
+                  "
+                  (click)="resendPaymentLinkNotification(pl.id)"
+                >
                   <lucide-icon name="send" [size]="20"></lucide-icon>
                 </button>
 
                 <!-- Cancel Link -->
-                <button pButton class="p-button-text p-button-sm p-button-danger"
-                  pTooltip="Cancel Link" tooltipPosition="top"
-                  *ngIf="pl.status === 'created' || pl.status === 'partially_paid'"
-                  (click)="cancelPaymentLink(pl.id)">
+                <button
+                  pButton
+                  class="p-button-text p-button-sm p-button-danger"
+                  pTooltip="Cancel Link"
+                  tooltipPosition="top"
+                  *ngIf="
+                    pl.status === 'created' || pl.status === 'partially_paid'
+                  "
+                  (click)="cancelPaymentLink(pl.id)"
+                >
                   <lucide-icon name="circle-x" [size]="20"></lucide-icon>
                 </button>
 
                 <!-- View Details -->
-                <button pButton class="p-button-text p-button-sm p-button-secondary"
-                  pTooltip="View Details" tooltipPosition="top"
-                  (click)="viewPaymentLinkDetails(pl)">
+                <button
+                  pButton
+                  class="p-button-text p-button-sm p-button-secondary"
+                  pTooltip="View Details"
+                  tooltipPosition="top"
+                  (click)="viewPaymentLinkDetails(pl)"
+                >
                   <lucide-icon name="eye" [size]="20"></lucide-icon>
                 </button>
-
               </div>
             </td>
           </tr>
@@ -406,53 +562,118 @@
         <ng-template pTemplate="emptymessage">
           <tr>
             <td colspan="8" class="text-center fw-bold">
-              <img alt="No Data" src="../../../assets/images/menu/no-data.gif"
-                width="200" height="200" />
+              <img
+                alt="No Data"
+                src="../../../assets/images/menu/no-data.gif"
+                width="200"
+                height="200"
+              />
               <p>No Payment Links Found</p>
             </td>
           </tr>
         </ng-template>
       </p-table>
-
     </p-tabPanel>
 
+    <!-- ══════════════════════════════════════════════════════════
+         TABS 4-6 – moved here from the sidebar (Super Admin only,
+         same as Settings itself). Lazy: each renders only when opened.
+    ══════════════════════════════════════════════════════════ -->
+    <p-tabPanel header="Quick Links">
+      <ng-template pTemplate="content">
+        <app-quick-links [embedded]="true"></app-quick-links>
+      </ng-template>
+    </p-tabPanel>
+
+    <p-tabPanel header="Subscriptions">
+      <ng-template pTemplate="content">
+        <app-subscription-plans [embedded]="true"></app-subscription-plans>
+      </ng-template>
+    </p-tabPanel>
+
+    <p-tabPanel header="Users">
+      <ng-template pTemplate="content">
+        <app-users [embedded]="true"></app-users>
+      </ng-template>
+    </p-tabPanel>
   </p-tabView>
 </div>
 
 <!-- ══════════════════════════════════════════════════════════
      ADD / EDIT REMARK DIALOG
 ══════════════════════════════════════════════════════════ -->
-<p-dialog [(visible)]="showRemarkDialog"
+<p-dialog
+  [(visible)]="showRemarkDialog"
   [header]="editRemarkMode ? 'Edit Remark' : 'Add Remark'"
-  [modal]="true" [style]="{ width: '420px' }"
-  [draggable]="false" [resizable]="false" appendTo="body">
+  [modal]="true"
+  [style]="{ width: '420px' }"
+  [draggable]="false"
+  [resizable]="false"
+  appendTo="body"
+>
   <form [formGroup]="remarkForm">
     <div class="p-fluid">
       <div class="p-field mb-3">
-        <label class="mb-1 d-block fw-semibold">Lead Status <span class="text-danger">*</span></label>
-        <p-dropdown [options]="leadStatus" formControlName="status"
-          optionLabel="displayName" optionValue="id" appendTo="body"
-          placeholder="Select Lead Status" [style]="{ width: '100%' }">
+        <label class="mb-1 d-block fw-semibold"
+          >Lead Status <span class="text-danger">*</span></label
+        >
+        <p-dropdown
+          [options]="leadStatus"
+          formControlName="status"
+          optionLabel="displayName"
+          optionValue="id"
+          appendTo="body"
+          placeholder="Select Lead Status"
+          [style]="{ width: '100%' }"
+        >
         </p-dropdown>
-        <small class="text-danger"
-          *ngIf="remarkForm.get('status')?.invalid && remarkForm.get('status')?.touched">
+        <small
+          class="text-danger"
+          *ngIf="
+            remarkForm.get('status')?.invalid &&
+            remarkForm.get('status')?.touched
+          "
+        >
           Lead Status is required
         </small>
       </div>
       <div class="p-field mb-3">
-        <label class="mb-1 d-block fw-semibold">Remark Name <span class="text-danger">*</span></label>
-        <input pInputText formControlName="displayName" placeholder="Enter Remark Name" class="w-100" />
-        <small class="text-danger"
-          *ngIf="remarkForm.get('displayName')?.invalid && remarkForm.get('displayName')?.touched">
+        <label class="mb-1 d-block fw-semibold"
+          >Remark Name <span class="text-danger">*</span></label
+        >
+        <input
+          pInputText
+          formControlName="displayName"
+          placeholder="Enter Remark Name"
+          class="w-100"
+        />
+        <small
+          class="text-danger"
+          *ngIf="
+            remarkForm.get('displayName')?.invalid &&
+            remarkForm.get('displayName')?.touched
+          "
+        >
           Remark Name is required
         </small>
       </div>
     </div>
     <div class="d-flex justify-content-end mt-2 gap-2">
-      <button pButton label="Cancel" class="p-button-text" type="button" (click)="showRemarkDialog = false"></button>
-      <button pButton label="Save" class="p-button-primary" type="button"
-        (click)="saveRemark()" [disabled]="remarkForm.invalid">
-      </button>
+      <button
+        pButton
+        label="Cancel"
+        class="p-button-text"
+        type="button"
+        (click)="showRemarkDialog = false"
+      ></button>
+      <button
+        pButton
+        label="Save"
+        class="p-button-primary"
+        type="button"
+        (click)="saveRemark()"
+        [disabled]="remarkForm.invalid"
+      ></button>
     </div>
   </form>
 </p-dialog>
@@ -460,10 +681,15 @@
 <!-- ══════════════════════════════════════════════════════════
      ADD / EDIT SLOT DIALOG
 ══════════════════════════════════════════════════════════ -->
-<p-dialog [(visible)]="showSlotDialog"
+<p-dialog
+  [(visible)]="showSlotDialog"
   [header]="editSlotMode ? 'Edit Slot' : 'Add Slot'"
-  [modal]="true" [style]="{ width: '380px' }"
-  [draggable]="false" [resizable]="false" appendTo="body">
+  [modal]="true"
+  [style]="{ width: '380px' }"
+  [draggable]="false"
+  [resizable]="false"
+  appendTo="body"
+>
   <form [formGroup]="slotForm">
     <div class="p-fluid">
       <div class="p-field mb-3">
@@ -471,48 +697,76 @@
           Slot Time <span class="text-danger">*</span>
           <small class="text-muted fw-normal ms-2">Format: 10:00 AM</small>
         </label>
-        <input pInputText formControlName="slot_time"
-          placeholder="e.g. 10:00 AM" class="w-100" />
-        <small class="text-danger"
-          *ngIf="slotForm.get('slot_time')?.invalid && slotForm.get('slot_time')?.touched">
+        <input
+          pInputText
+          formControlName="slot_time"
+          placeholder="e.g. 10:00 AM"
+          class="w-100"
+        />
+        <small
+          class="text-danger"
+          *ngIf="
+            slotForm.get('slot_time')?.invalid &&
+            slotForm.get('slot_time')?.touched
+          "
+        >
           Valid slot time is required (e.g. 10:00 AM)
         </small>
       </div>
     </div>
     <div class="d-flex justify-content-end mt-2 gap-2">
-      <button pButton label="Cancel" class="p-button-text" type="button" (click)="showSlotDialog = false"></button>
-      <button pButton label="Save" class="p-button-primary" type="button"
-        (click)="saveSlot()" [disabled]="slotForm.invalid">
-      </button>
+      <button
+        pButton
+        label="Cancel"
+        class="p-button-text"
+        type="button"
+        (click)="showSlotDialog = false"
+      ></button>
+      <button
+        pButton
+        label="Save"
+        class="p-button-primary"
+        type="button"
+        (click)="saveSlot()"
+        [disabled]="slotForm.invalid"
+      ></button>
     </div>
   </form>
 </p-dialog>
-
 
 <!-- ══════════════════════════════════════════════════════════
     CREATE PAYMENT LINK DIALOG
     Add this after the existing slot dialog, before the last </div>
 ══════════════════════════════════════════════════════════ -->
 
-<p-dialog [(visible)]="showPlDialog"
+<p-dialog
+  [(visible)]="showPlDialog"
   header="Create Payment Link"
-  [modal]="true" [style]="{ width: '520px' }"
-  [draggable]="false" [resizable]="false" appendTo="body">
-
+  [modal]="true"
+  [style]="{ width: '520px' }"
+  [draggable]="false"
+  [resizable]="false"
+  appendTo="body"
+>
   <form [formGroup]="plForm">
     <div class="p-fluid">
-
       <!-- ── Amount ─────────────────────────────────────────────────── -->
       <div class="p-field mb-3">
         <label class="mb-1 d-block fw-semibold">
           Amount (₹) <span class="text-danger">*</span>
         </label>
-        <p-inputNumber formControlName="amount"
-          placeholder="e.g. 5000" [min]="1" [useGrouping]="false"
-          class="w-100">
+        <p-inputNumber
+          formControlName="amount"
+          placeholder="e.g. 5000"
+          [min]="1"
+          [useGrouping]="false"
+          class="w-100"
+        >
         </p-inputNumber>
-        <small class="text-danger"
-          *ngIf="plForm.get('amount')?.invalid && plForm.get('amount')?.touched">
+        <small
+          class="text-danger"
+          *ngIf="plForm.get('amount')?.invalid && plForm.get('amount')?.touched"
+        >
           Valid amount is required
         </small>
       </div>
@@ -522,17 +776,32 @@
         <label class="mb-1 d-block fw-semibold">
           Description <span class="text-danger">*</span>
         </label>
-        <input pInputText formControlName="description"
-          placeholder="e.g. Loan Processing Fee" class="w-100" />
-        <small class="text-danger"
-          *ngIf="plForm.get('description')?.invalid && plForm.get('description')?.touched">
+        <input
+          pInputText
+          formControlName="description"
+          placeholder="e.g. Loan Processing Fee"
+          class="w-100"
+        />
+        <small
+          class="text-danger"
+          *ngIf="
+            plForm.get('description')?.invalid &&
+            plForm.get('description')?.touched
+          "
+        >
           Description is required
         </small>
       </div>
 
       <!-- ── Customer Details ───────────────────────────────────────── -->
-      <h6 class="fw-semibold text-muted mb-2"
-        style="font-size:13px; letter-spacing:.5px; text-transform:uppercase;">
+      <h6
+        class="fw-semibold text-muted mb-2"
+        style="
+          font-size: 13px;
+          letter-spacing: 0.5px;
+          text-transform: uppercase;
+        "
+      >
         Customer Details
       </h6>
 
@@ -541,10 +810,19 @@
         <label class="mb-1 d-block fw-semibold">
           Customer Name <span class="text-danger">*</span>
         </label>
-        <input pInputText formControlName="customer_name"
-          placeholder="Full Name" class="w-100" />
-        <small class="text-danger"
-          *ngIf="plForm.get('customer_name')?.invalid && plForm.get('customer_name')?.touched">
+        <input
+          pInputText
+          formControlName="customer_name"
+          placeholder="Full Name"
+          class="w-100"
+        />
+        <small
+          class="text-danger"
+          *ngIf="
+            plForm.get('customer_name')?.invalid &&
+            plForm.get('customer_name')?.touched
+          "
+        >
           Customer name is required
         </small>
       </div>
@@ -552,10 +830,19 @@
       <!-- Customer Email -->
       <div class="p-field mb-3">
         <label class="mb-1 d-block fw-semibold">Customer Email</label>
-        <input pInputText formControlName="customer_email"
-          placeholder="customer@email.com" class="w-100" />
-        <small class="text-danger"
-          *ngIf="plForm.get('customer_email')?.invalid && plForm.get('customer_email')?.touched">
+        <input
+          pInputText
+          formControlName="customer_email"
+          placeholder="customer@email.com"
+          class="w-100"
+        />
+        <small
+          class="text-danger"
+          *ngIf="
+            plForm.get('customer_email')?.invalid &&
+            plForm.get('customer_email')?.touched
+          "
+        >
           Enter a valid email
         </small>
       </div>
@@ -568,10 +855,19 @@
         <p-checkbox formControlName="send_sms" inputId="sendSms" class="ms-3"></p-checkbox>
         <label for="sendSms" class="mb-0">Notify via SMS</label> -->
         <!-- Notify checkboxes -->
-        <p-checkbox [binary]="true" formControlName="send_email" inputId="sendEmail"></p-checkbox>
+        <p-checkbox
+          [binary]="true"
+          formControlName="send_email"
+          inputId="sendEmail"
+        ></p-checkbox>
         <label for="sendEmail" class="mb-0">Notify via Email</label>
 
-        <p-checkbox [binary]="true" formControlName="send_sms" inputId="sendSms" class="ms-3"></p-checkbox>
+        <p-checkbox
+          [binary]="true"
+          formControlName="send_sms"
+          inputId="sendSms"
+          class="ms-3"
+        ></p-checkbox>
         <label for="sendSms" class="mb-0">Notify via SMS</label>
       </div>
 
@@ -582,11 +878,20 @@
         </label>
         <div class="p-inputgroup">
           <span class="p-inputgroup-addon">🇮🇳 +91</span>
-          <input pInputText formControlName="customer_contact"
-            placeholder="10-digit mobile" maxlength="10" />
+          <input
+            pInputText
+            formControlName="customer_contact"
+            placeholder="10-digit mobile"
+            maxlength="10"
+          />
         </div>
-        <small class="text-danger"
-          *ngIf="plForm.get('customer_contact')?.invalid && plForm.get('customer_contact')?.touched">
+        <small
+          class="text-danger"
+          *ngIf="
+            plForm.get('customer_contact')?.invalid &&
+            plForm.get('customer_contact')?.touched
+          "
+        >
           Valid 10-digit mobile is required
         </small>
       </div>
@@ -597,8 +902,12 @@
           Reference ID
           <small class="text-muted fw-normal ms-1">(optional)</small>
         </label>
-        <input pInputText formControlName="reference_id"
-          placeholder="e.g. LEAD-1234" class="w-100" />
+        <input
+          pInputText
+          formControlName="reference_id"
+          placeholder="e.g. LEAD-1234"
+          class="w-100"
+        />
       </div>
 
       <!-- ── Link Expiry ────────────────────────────────────────────── -->
@@ -609,22 +918,34 @@
         <div class="d-flex align-items-center gap-2 mb-2">
           <!-- <p-checkbox formControlName="no_expiry" inputId="noExpiry"></p-checkbox>
           <label for="noExpiry" class="mb-0">No Expiry</label> -->
-          <p-checkbox [binary]="true" formControlName="no_expiry" inputId="noExpiry"></p-checkbox>
+          <p-checkbox
+            [binary]="true"
+            formControlName="no_expiry"
+            inputId="noExpiry"
+          ></p-checkbox>
           <label for="noExpiry" class="mb-0">No Expiry</label>
         </div>
 
         <!-- Calendar hidden when no_expiry is checked -->
         <ng-container *ngIf="!plForm.get('no_expiry')?.value">
-          <p-calendar formControlName="expire_by"
-            [showTime]="true" [showSeconds]="false"
+          <p-calendar
+            formControlName="expire_by"
+            [showTime]="true"
+            [showSeconds]="false"
             [minDate]="minExpiryDate"
             dateFormat="dd/mm/yy"
             placeholder="DD/MM/YYYY"
             [style]="{ width: '100%' }"
-            appendTo="body">
+            appendTo="body"
+          >
           </p-calendar>
-          <small class="text-danger"
-            *ngIf="plForm.get('expire_by')?.invalid && plForm.get('expire_by')?.touched">
+          <small
+            class="text-danger"
+            *ngIf="
+              plForm.get('expire_by')?.invalid &&
+              plForm.get('expire_by')?.touched
+            "
+          >
             Expiry date is required
           </small>
           <small class="text-muted d-block mt-1">
@@ -639,11 +960,16 @@
         <div class="d-flex align-items-center gap-2">
           <!-- <p-checkbox formControlName="reminder_enable" inputId="reminderEnable"></p-checkbox>
           <label for="reminderEnable" class="mb-0">Enable Reminders</label> -->
-          <p-checkbox [binary]="true" formControlName="reminder_enable" inputId="reminderEnable"></p-checkbox>
+          <p-checkbox
+            [binary]="true"
+            formControlName="reminder_enable"
+            inputId="reminderEnable"
+          ></p-checkbox>
           <label for="reminderEnable" class="mb-0">Enable Reminders</label>
         </div>
         <small class="text-muted d-block mt-1">
-          Razorpay will automatically remind the customer before the link expires.
+          Razorpay will automatically remind the customer before the link
+          expires.
         </small>
       </div>
 
@@ -659,18 +985,29 @@
       </div> -->
 
       <!-- Min partial amount — shown only when accept_partial is checked -->
-      <div class="p-field mb-3 ps-3" *ngIf="plForm.get('accept_partial')?.value">
+      <div
+        class="p-field mb-3 ps-3"
+        *ngIf="plForm.get('accept_partial')?.value"
+      >
         <label class="mb-1 d-block fw-semibold">
           Minimum First Payment (₹)
           <small class="text-muted fw-normal ms-1">(optional)</small>
         </label>
-        <p-inputNumber formControlName="first_min_partial_amount"
-          placeholder="e.g. 500" [min]="1" [useGrouping]="false"
-          class="w-100">
+        <p-inputNumber
+          formControlName="first_min_partial_amount"
+          placeholder="e.g. 500"
+          [min]="1"
+          [useGrouping]="false"
+          class="w-100"
+        >
         </p-inputNumber>
-        <small class="text-danger"
-          *ngIf="plForm.get('first_min_partial_amount')?.invalid
-                 && plForm.get('first_min_partial_amount')?.touched">
+        <small
+          class="text-danger"
+          *ngIf="
+            plForm.get('first_min_partial_amount')?.invalid &&
+            plForm.get('first_min_partial_amount')?.touched
+          "
+        >
           Must be at least ₹1 and less than total amount
         </small>
       </div>
@@ -707,46 +1044,63 @@
           Maximum 15 notes reached.
         </small>
       </div> -->
-
-    </div><!-- /p-fluid -->
+    </div>
+    <!-- /p-fluid -->
 
     <div class="d-flex justify-content-end mt-2 gap-2">
-      <button pButton label="Cancel" class="p-button-text"
-        type="button" (click)="showPlDialog = false">
-      </button>
-      <button pButton label="Create Payment Link" icon="pi pi-send"
-        class="p-button-primary" type="button"
+      <button
+        pButton
+        label="Cancel"
+        class="p-button-text"
+        type="button"
+        (click)="showPlDialog = false"
+      ></button>
+      <button
+        pButton
+        label="Create Payment Link"
+        icon="pi pi-send"
+        class="p-button-primary"
+        type="button"
         (click)="createPaymentLink()"
-        [disabled]="plForm.invalid || plCreating">
-      </button>
+        [disabled]="plForm.invalid || plCreating"
+      ></button>
     </div>
   </form>
 </p-dialog>
 
-
 <!-- ══════════════════════════════════════════════════════════
     PAYMENT LINK DETAIL DIALOG (view-only)
 ══════════════════════════════════════════════════════════ -->
-<p-dialog [(visible)]="showPlDetailDialog"
+<p-dialog
+  [(visible)]="showPlDetailDialog"
   header="Payment Link Details"
-  [modal]="true" [style]="{ width: '620px' }"
-  [draggable]="false" [resizable]="false" appendTo="body">
-
+  [modal]="true"
+  [style]="{ width: '620px' }"
+  [draggable]="false"
+  [resizable]="false"
+  appendTo="body"
+>
   <div *ngIf="selectedPaymentLink" class="p-3">
-
     <div class="row mb-2">
       <div class="col-5 fw-semibold text-muted">Link ID</div>
       <div class="col-7">
-        <code style="font-size:12px;">{{ selectedPaymentLink.id }}</code>
+        <code style="font-size: 12px">{{ selectedPaymentLink.id }}</code>
       </div>
     </div>
 
     <div class="row mb-2">
       <div class="col-5 fw-semibold text-muted">Amount</div>
       <div class="col-7">
-        <strong>{{ (selectedPaymentLink.amount / 100) | currency:'INR':'symbol':'1.0-2' }}</strong>
-        <span class="ms-2 text-muted" style="font-size:12px;">
-          (Paid: {{ (selectedPaymentLink.amount_paid / 100) | currency:'INR':'symbol':'1.0-2' }})
+        <strong>{{
+          selectedPaymentLink.amount / 100
+            | currency: "INR" : "symbol" : "1.0-2"
+        }}</strong>
+        <span class="ms-2 text-muted" style="font-size: 12px">
+          (Paid:
+          {{
+            selectedPaymentLink.amount_paid / 100
+              | currency: "INR" : "symbol" : "1.0-2"
+          }})
         </span>
       </div>
     </div>
@@ -759,13 +1113,15 @@
     <div class="row mb-2">
       <div class="col-5 fw-semibold text-muted">Status</div>
       <div class="col-7">
-        <span class="status-badge"
+        <span
+          class="status-badge"
           [ngClass]="{
-            'status-active':   selectedPaymentLink.status === 'created',
-            'badge-paid':      selectedPaymentLink.status === 'paid',
+            'status-active': selectedPaymentLink.status === 'created',
+            'badge-paid': selectedPaymentLink.status === 'paid',
             'status-inactive': selectedPaymentLink.status === 'cancelled',
-            'badge-expired':   selectedPaymentLink.status === 'expired'
-          }">
+            'badge-expired': selectedPaymentLink.status === 'expired',
+          }"
+        >
           {{ selectedPaymentLink.status | titlecase }}
         </span>
       </div>
@@ -774,9 +1130,14 @@
     <div class="row mb-2">
       <div class="col-5 fw-semibold text-muted">Customer</div>
       <div class="col-7">
-        {{ selectedPaymentLink.customer?.name }}<br/>
-        <small class="text-muted">{{ selectedPaymentLink.customer?.contact }}</small><br/>
-        <small class="text-muted">{{ selectedPaymentLink.customer?.email }}</small>
+        {{ selectedPaymentLink.customer?.name }}<br />
+        <small class="text-muted">{{
+          selectedPaymentLink.customer?.contact
+        }}</small
+        ><br />
+        <small class="text-muted">{{
+          selectedPaymentLink.customer?.email
+        }}</small>
       </div>
     </div>
 
@@ -786,30 +1147,39 @@
         <a [href]="selectedPaymentLink.short_url" target="_blank">
           {{ selectedPaymentLink.short_url }}
         </a>
-        <button pButton icon="pi pi-copy" class="p-button-text p-button-sm ms-2"
-          pTooltip="Copy" (click)="copyPaymentLink(selectedPaymentLink.short_url)">
-        </button>
+        <button
+          pButton
+          icon="pi pi-copy"
+          class="p-button-text p-button-sm ms-2"
+          pTooltip="Copy"
+          (click)="copyPaymentLink(selectedPaymentLink.short_url)"
+        ></button>
       </div>
     </div>
 
     <div class="row mb-2">
       <div class="col-5 fw-semibold text-muted">Reference ID</div>
-      <div class="col-7">{{ selectedPaymentLink.reference_id || '-' }}</div>
+      <div class="col-7">{{ selectedPaymentLink.reference_id || "-" }}</div>
     </div>
 
     <div class="row mb-2">
       <div class="col-5 fw-semibold text-muted">Expires At</div>
       <div class="col-7">
-        {{ selectedPaymentLink.expire_by
-            ? (selectedPaymentLink.expire_by * 1000 | date:'dd MMM yyyy, hh:mm a')
-            : '-' }}
+        {{
+          selectedPaymentLink.expire_by
+            ? (selectedPaymentLink.expire_by * 1000
+              | date: "dd MMM yyyy, hh:mm a")
+            : "-"
+        }}
       </div>
     </div>
 
     <div class="row mb-2">
       <div class="col-5 fw-semibold text-muted">Created At</div>
       <div class="col-7">
-        {{ selectedPaymentLink.created_at * 1000 | date:'dd MMM yyyy, hh:mm a' }}
+        {{
+          selectedPaymentLink.created_at * 1000 | date: "dd MMM yyyy, hh:mm a"
+        }}
       </div>
     </div>
 
@@ -827,21 +1197,26 @@
         </ng-template>
         <ng-template pTemplate="body" let-pay>
           <tr>
-            <td><code style="font-size:11px;">{{ pay.payment_id }}</code></td>
-            <td>{{ (pay.amount / 100) | currency:'INR':'symbol':'1.0-2' }}</td>
+            <td>
+              <code style="font-size: 11px">{{ pay.payment_id }}</code>
+            </td>
+            <td>
+              {{ pay.amount / 100 | currency: "INR" : "symbol" : "1.0-2" }}
+            </td>
             <td>{{ pay.method | titlecase }}</td>
             <td>{{ pay.status | titlecase }}</td>
           </tr>
         </ng-template>
       </p-table>
     </div>
-
   </div>
 
   <div class="d-flex justify-content-end mt-2 p-2">
-    <button pButton label="Close" class="p-button-text"
-      (click)="showPlDetailDialog = false">
-    </button>
+    <button
+      pButton
+      label="Close"
+      class="p-button-text"
+      (click)="showPlDetailDialog = false"
+    ></button>
   </div>
 </p-dialog>
-

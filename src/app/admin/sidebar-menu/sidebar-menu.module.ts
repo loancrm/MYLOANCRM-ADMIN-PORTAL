@@ -31,6 +31,7 @@ import {
   Megaphone,
   ShieldCheck,
   Gift,
+  Activity,
 } from 'lucide-angular';
 @NgModule({
   declarations: [SidebarMenuComponent],
@@ -65,6 +66,7 @@ import {
       Megaphone,
       ShieldCheck,
       Gift,
+      Activity,
     }),
   ],
   exports: [SidebarMenuComponent],

@@ -242,6 +242,17 @@ export class LeadsService {
     });
   }
 
+  // ── Admin "Activity Analytics" screen (activity_logs, role-scoped) ──
+  getActivityAnalytics(filters = {}) {
+    return this.serviceMeta.httpGet('admin-activity/analytics', null, filters);
+  }
+  getActivityLogs(filters = {}) {
+    return this.serviceMeta.httpGet('admin-activity/logs', null, filters);
+  }
+  getActivityFilters() {
+    return this.serviceMeta.httpGet('admin-activity/filters', null, {});
+  }
+
   addRemarks(accountId, note: any) {
     return this.serviceMeta.httpPost(
       `accounts/remarks/${accountId}/notes`,

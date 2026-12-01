@@ -15,35 +15,36 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterModule, Routes } from '@angular/router';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { CalendarModule } from 'primeng/calendar';
-import { CheckboxModule } from 'primeng/checkbox';   // ← ADD THIS
-import { TooltipModule } from 'primeng/tooltip';     // ← ADD THIS (for pTooltip on action buttons
-import { LucideAngularModule,
-        Home,
-        User,
-        Users,
-        Logs,
-        LayoutTemplate,
-        Link,BookUser,
-        WalletCards,
-        Phone,
-        ScrollText,
-        FileText,
-        UserRoundSearch,
-        LogOut,
-        ChartNoAxesCombined,
-        Settings,
-        Copy,
-        Send,
-        Eye,
-        CircleX
-        } from 'lucide-angular';
-const routes: Routes = [
-  { path: '', component: SettingsComponent }
-]
+import { CheckboxModule } from 'primeng/checkbox'; // ← ADD THIS
+import { TooltipModule } from 'primeng/tooltip'; // ← ADD THIS (for pTooltip on action buttons
+import {
+  LucideAngularModule,
+  Home,
+  User,
+  Users,
+  Logs,
+  LayoutTemplate,
+  Link,
+  BookUser,
+  WalletCards,
+  Phone,
+  ScrollText,
+  FileText,
+  UserRoundSearch,
+  LogOut,
+  ChartNoAxesCombined,
+  Settings,
+  Copy,
+  Send,
+  Eye,
+  CircleX,
+} from 'lucide-angular';
+import { QuickLinksViewModule } from '../quick-links/quick-links-view.module';
+import { SubscriptionPlansViewModule } from '../subscription-plans/subscription-plans-view.module';
+import { UsersViewModule } from '../users/users-view.module';
+const routes: Routes = [{ path: '', component: SettingsComponent }];
 @NgModule({
-  declarations: [
-    SettingsComponent
-  ],
+  declarations: [SettingsComponent],
   imports: [
     CommonModule,
     TabMenuModule,
@@ -60,30 +61,33 @@ const routes: Routes = [
     ReactiveFormsModule,
     InputNumberModule,
     CalendarModule,
-    CheckboxModule,   
+    CheckboxModule,
     TooltipModule,
+    QuickLinksViewModule,
+    SubscriptionPlansViewModule,
+    UsersViewModule,
     LucideAngularModule.pick({
-          Home,
-          User,
-          Users,
-          Send,
-          Logs,
-          LayoutTemplate,
-          Link,
-          BookUser,
-          WalletCards,
-          Phone,
-          ScrollText,
-          FileText,
-          UserRoundSearch,
-          LogOut,
-          ChartNoAxesCombined,
-          Settings,
-          Copy,
-          Eye,
-          CircleX 
-        }),
+      Home,
+      User,
+      Users,
+      Send,
+      Logs,
+      LayoutTemplate,
+      Link,
+      BookUser,
+      WalletCards,
+      Phone,
+      ScrollText,
+      FileText,
+      UserRoundSearch,
+      LogOut,
+      ChartNoAxesCombined,
+      Settings,
+      Copy,
+      Eye,
+      CircleX,
+    }),
     RouterModule.forChild(routes),
-  ]
+  ],
 })
-export class SettingsModule { }
+export class SettingsModule {}

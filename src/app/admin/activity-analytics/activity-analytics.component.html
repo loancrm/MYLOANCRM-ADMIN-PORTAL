@@ -1,0 +1,527 @@
+<!-- Top bar -->
+<div class="p-1 m-2 fixed-card">
+  <div
+    class="d-flex align-items-center justify-content-between flex-wrap gap-2"
+  >
+    <div class="d-flex align-items-center pointer-cursor" (click)="goBack()">
+      <span class="me-2 d-flex align-items-center">
+        <img src="../../../assets/images/icons/left-arrow.svg" alt="Back" />
+      </span>
+      <b><span>Activity Analytics</span></b>
+    </div>
+    <span class="act-caption" *ngIf="data">{{ rangeCaption }}</span>
+  </div>
+</div>
+
+<!-- Range + account filter (drives everything on the page) -->
+<div class="p-2 m-2 fixed-card">
+  <div class="act-range-bar">
+    <button
+      *ngFor="let opt of rangeOptions"
+      pButton
+      pRipple
+      type="button"
+      [label]="opt.label"
+      [class]="
+        range === opt.value
+          ? 'p-button-primary p-button-sm'
+          : 'p-button-outlined p-button-sm'
+      "
+      (click)="onRangeChange(opt.value)"
+    ></button>
+
+    <ng-container *ngIf="range === 'custom'">
+      <p-calendar
+        [(ngModel)]="fromDate"
+        (ngModelChange)="onCustomDateChange()"
+        dateFormat="dd-mm-yy"
+        placeholder="From date"
+        [maxDate]="$any(toDate)"
+        appendTo="body"
+        inputStyleClass="p-inputtext-sm"
+      ></p-calendar>
+      <p-calendar
+        [(ngModel)]="toDate"
+        (ngModelChange)="onCustomDateChange()"
+        dateFormat="dd-mm-yy"
+        placeholder="To date"
+        [minDate]="$any(fromDate)"
+        appendTo="body"
+        inputStyleClass="p-inputtext-sm"
+      ></p-calendar>
+    </ng-container>
+
+    <p-dropdown
+      class="act-account-filter"
+      [options]="accountOptions"
+      [(ngModel)]="accountId"
+      (onChange)="onAccountChange()"
+      [filter]="true"
+      filterBy="label"
+      [showClear]="true"
+      placeholder="All accounts"
+      appendTo="body"
+      styleClass="p-inputtext-sm w-100"
+    ></p-dropdown>
+  </div>
+</div>
+
+<div class="m-2 position-relative">
+  <div class="act-loading" *ngIf="loading && !data">Loading activity…</div>
+
+  <ng-container *ngIf="data">
+    <!-- ═════════ KPI cards ═════════ -->
+    <div class="act-kpi-grid" [class.act-dim]="loading">
+      <div class="act-kpi act-kpi-strong">
+        <span class="act-kpi-label">Active users</span>
+        <span class="act-kpi-value">{{ data.kpis.activeUsers | number }}</span>
+        <ng-container
+          *ngTemplateOutlet="
+            deltaTpl;
+            context: {
+              $implicit: delta(
+                data.kpis.activeUsers,
+                data.kpis.prevActiveUsers
+              ),
+              prev: data.kpis.prevActiveUsers,
+            }
+          "
+        ></ng-container>
+      </div>
+      <div class="act-kpi">
+        <span class="act-kpi-label">Total actions</span>
+        <span class="act-kpi-value">{{ data.kpis.totalActions | number }}</span>
+        <ng-container
+          *ngTemplateOutlet="
+            deltaTpl;
+            context: {
+              $implicit: delta(
+                data.kpis.totalActions,
+                data.kpis.prevTotalActions
+              ),
+              prev: data.kpis.prevTotalActions,
+            }
+          "
+        ></ng-container>
+      </div>
+      <div class="act-kpi">
+        <span class="act-kpi-label">Active accounts</span>
+        <span class="act-kpi-value">{{
+          data.kpis.activeAccounts | number
+        }}</span>
+        <ng-container
+          *ngTemplateOutlet="
+            deltaTpl;
+            context: {
+              $implicit: delta(
+                data.kpis.activeAccounts,
+                data.kpis.prevActiveAccounts
+              ),
+              prev: data.kpis.prevActiveAccounts,
+            }
+          "
+        ></ng-container>
+      </div>
+      <div class="act-kpi">
+        <span class="act-kpi-label">Avg actions / user</span>
+        <span class="act-kpi-value">{{
+          data.kpis.avgActionsPerUser | number: "1.0-1"
+        }}</span>
+        <span class="act-kpi-sub"
+          >{{ data.kpis.modulesUsed }} module(s) used</span
+        >
+      </div>
+      <div class="act-kpi">
+        <span class="act-kpi-label">DAU · last 24h</span>
+        <span class="act-kpi-value">{{ data.kpis.dau | number }}</span>
+        <span class="act-kpi-sub">Daily active users</span>
+      </div>
+      <div class="act-kpi">
+        <span class="act-kpi-label">WAU · last 7 days</span>
+        <span class="act-kpi-value">{{ data.kpis.wau | number }}</span>
+        <span class="act-kpi-sub">Weekly active users</span>
+      </div>
+      <div class="act-kpi">
+        <span class="act-kpi-label">MAU · last 30 days</span>
+        <span class="act-kpi-value">{{ data.kpis.mau | number }}</span>
+        <span class="act-kpi-sub"
+          >Stickiness (DAU/MAU) {{ data.kpis.stickiness }}%</span
+        >
+      </div>
+    </div>
+
+    <!-- ═════════ Trend ═════════ -->
+    <div class="act-card mt-3" [class.act-dim]="loading">
+      <div class="act-card-head">
+        <span class="act-card-title">Activity trend</span>
+        <span class="act-caption"
+          >Actions and distinct active users per
+          {{ data.range.granularity }}</span
+        >
+      </div>
+      <div *ngIf="!data.kpis.totalActions" class="act-empty">
+        No activity in this period.
+      </div>
+      <apx-chart
+        *ngIf="trendChart && data.kpis.totalActions"
+        [series]="trendChart.series"
+        [chart]="trendChart.chart"
+        [colors]="trendChart.colors"
+        [stroke]="trendChart.stroke"
+        [fill]="trendChart.fill"
+        [dataLabels]="trendChart.dataLabels"
+        [xaxis]="trendChart.xaxis"
+        [yaxis]="trendChart.yaxis"
+        [legend]="trendChart.legend"
+        [grid]="trendChart.grid"
+        [tooltip]="trendChart.tooltip"
+      ></apx-chart>
+    </div>
+
+    <!-- ═════════ Modules + Actions ═════════ -->
+    <div
+      class="act-two-col mt-3"
+      [class.act-dim]="loading"
+      *ngIf="data.kpis.totalActions"
+    >
+      <div class="act-card">
+        <div class="act-card-head">
+          <span class="act-card-title">Most used modules</span>
+          <span class="act-caption"
+            >Top {{ data.modules.length }} by actions</span
+          >
+        </div>
+        <apx-chart
+          *ngIf="moduleChart"
+          [series]="moduleChart.series"
+          [chart]="moduleChart.chart"
+          [colors]="moduleChart.colors"
+          [plotOptions]="moduleChart.plotOptions"
+          [dataLabels]="moduleChart.dataLabels"
+          [xaxis]="moduleChart.xaxis"
+          [grid]="moduleChart.grid"
+          [tooltip]="moduleChart.tooltip"
+        ></apx-chart>
+      </div>
+      <div class="act-card">
+        <div class="act-card-head">
+          <span class="act-card-title">Top actions</span>
+          <span class="act-caption">What users are doing</span>
+        </div>
+        <apx-chart
+          *ngIf="actionChart"
+          [series]="actionChart.series"
+          [labels]="actionChart.labels"
+          [chart]="actionChart.chart"
+          [colors]="actionChart.colors"
+          [legend]="actionChart.legend"
+          [dataLabels]="actionChart.dataLabels"
+          [plotOptions]="actionChart.plotOptions"
+        ></apx-chart>
+      </div>
+    </div>
+
+    <!-- ═════════ Module usage + top features ═════════ -->
+    <div
+      class="act-two-col mt-3"
+      [class.act-dim]="loading"
+      *ngIf="data.kpis.totalActions"
+    >
+      <div class="act-card">
+        <div class="act-card-head">
+          <span class="act-card-title">Module usage</span>
+          <span class="act-caption">Click a row to see its activity</span>
+        </div>
+        <p-table
+          [value]="data.modules"
+          styleClass="p-datatable-sm p-datatable-striped"
+          responsiveLayout="scroll"
+        >
+          <ng-template pTemplate="header">
+            <tr>
+              <th>Module</th>
+              <th class="text-end">Actions</th>
+              <th class="text-end">Users</th>
+              <th class="text-end">Accounts</th>
+              <th class="text-end">Share</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-m>
+            <tr class="pointer-cursor" (click)="filterLogsByModule(m.module)">
+              <td>
+                <b>{{ moduleLabel(m.module) }}</b>
+              </td>
+              <td class="text-end">{{ m.actions | number }}</td>
+              <td class="text-end">{{ m.users | number }}</td>
+              <td class="text-end">{{ m.accounts | number }}</td>
+              <td class="text-end">
+                <div class="act-share">
+                  <div
+                    class="act-share-bar"
+                    [style.width.%]="(m.actions / data.kpis.totalActions) * 100"
+                  ></div>
+                  <span
+                    >{{
+                      (m.actions / data.kpis.totalActions) * 100
+                        | number: "1.0-1"
+                    }}%</span
+                  >
+                </div>
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
+      <div class="act-card">
+        <div class="act-card-head">
+          <span class="act-card-title">Top features</span>
+          <span class="act-caption">Module · record type · action</span>
+        </div>
+        <p-table
+          [value]="data.features"
+          styleClass="p-datatable-sm p-datatable-striped"
+          responsiveLayout="scroll"
+        >
+          <ng-template pTemplate="header">
+            <tr>
+              <th>Feature</th>
+              <th>Action</th>
+              <th class="text-end">Count</th>
+              <th class="text-end">Users</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-f>
+            <tr>
+              <td>
+                <b>{{ moduleLabel(f.module) }}</b>
+                <div class="act-muted">{{ actionLabel(f.entityType) }}</div>
+              </td>
+              <td>
+                <span class="act-tag" [ngClass]="actionClass(f.action)">{{
+                  actionLabel(f.action)
+                }}</span>
+              </td>
+              <td class="text-end">{{ f.actions | number }}</td>
+              <td class="text-end">{{ f.users | number }}</td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
+    </div>
+
+    <!-- ═════════ Most active users / accounts ═════════ -->
+    <div
+      class="act-two-col mt-3"
+      [class.act-dim]="loading"
+      *ngIf="data.kpis.totalActions"
+    >
+      <div class="act-card">
+        <div class="act-card-head">
+          <span class="act-card-title">Most active users</span>
+          <span class="act-caption">Click a row to see their activity</span>
+        </div>
+        <p-table
+          [value]="data.topUsers"
+          styleClass="p-datatable-sm p-datatable-striped"
+          responsiveLayout="scroll"
+        >
+          <ng-template pTemplate="header">
+            <tr>
+              <th>#</th>
+              <th>User</th>
+              <th>Account</th>
+              <th>Top module</th>
+              <th class="text-end">Actions</th>
+              <th class="text-nowrap">Last active</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-u let-i="rowIndex">
+            <tr class="pointer-cursor" (click)="filterLogsByUser(u)">
+              <td>{{ i + 1 }}</td>
+              <td>
+                <b>{{ u.userName }}</b>
+                <div class="act-muted" *ngIf="u.email">{{ u.email }}</div>
+              </td>
+              <td>
+                {{ u.businessName || "—" }}
+                <div class="act-muted">{{ u.accountId }}</div>
+              </td>
+              <td>{{ u.topModule ? moduleLabel(u.topModule) : "—" }}</td>
+              <td class="text-end">
+                <b>{{ u.actions | number }}</b>
+              </td>
+              <td class="text-nowrap">
+                {{ u.lastActive | date: "dd MMM, h:mm a" }}
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
+      <div class="act-card">
+        <div class="act-card-head">
+          <span class="act-card-title">Most active accounts</span>
+          <span class="act-caption"
+            >Click a row to filter the page by account</span
+          >
+        </div>
+        <p-table
+          [value]="data.topAccounts"
+          styleClass="p-datatable-sm p-datatable-striped"
+          responsiveLayout="scroll"
+        >
+          <ng-template pTemplate="header">
+            <tr>
+              <th>#</th>
+              <th>Account</th>
+              <th class="text-end">Actions</th>
+              <th class="text-end">Users</th>
+              <th class="text-end">Modules</th>
+              <th class="text-nowrap">Last active</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-a let-i="rowIndex">
+            <tr class="pointer-cursor" (click)="filterLogsByAccount(a)">
+              <td>{{ i + 1 }}</td>
+              <td>
+                <b>{{ a.businessName || a.ownerName || "Account" }}</b>
+                <div class="act-muted">{{ a.accountId }}</div>
+              </td>
+              <td class="text-end">
+                <b>{{ a.actions | number }}</b>
+              </td>
+              <td class="text-end">{{ a.users | number }}</td>
+              <td class="text-end">{{ a.modulesUsed | number }}</td>
+              <td class="text-nowrap">
+                {{ a.lastActive | date: "dd MMM, h:mm a" }}
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
+    </div>
+  </ng-container>
+
+  <!-- ═════════ Recent activity ═════════ -->
+  <div class="act-card mt-3" id="activity-logs">
+    <div class="act-card-head">
+      <span class="act-card-title">Recent activity</span>
+      <span class="act-caption"
+        >{{ logsTotal | number }} record(s) in this period</span
+      >
+    </div>
+    <div class="act-filter-bar">
+      <span class="p-input-icon-left">
+        <i class="pi pi-search"></i>
+        <input
+          pInputText
+          type="text"
+          class="p-inputtext-sm"
+          placeholder="Search user, record, description, account"
+          [(ngModel)]="logSearch"
+          (ngModelChange)="onSearchInput()"
+        />
+      </span>
+      <p-dropdown
+        [options]="moduleOptions"
+        [(ngModel)]="logModule"
+        (onChange)="reloadLogs()"
+        [showClear]="true"
+        [filter]="true"
+        filterBy="label"
+        placeholder="All modules"
+        appendTo="body"
+        styleClass="p-inputtext-sm"
+      ></p-dropdown>
+      <p-dropdown
+        [options]="actionOptions"
+        [(ngModel)]="logAction"
+        (onChange)="reloadLogs()"
+        [showClear]="true"
+        placeholder="All actions"
+        appendTo="body"
+        styleClass="p-inputtext-sm"
+      ></p-dropdown>
+      <span class="act-chip" *ngIf="logUserId">
+        User: {{ logUserLabel }}
+        <i class="pi pi-times pointer-cursor" (click)="clearLogUser()"></i>
+      </span>
+    </div>
+
+    <p-table
+      #logsTable
+      [value]="logs"
+      [lazy]="true"
+      (onLazyLoad)="loadLogs($event)"
+      [paginator]="true"
+      [rows]="25"
+      [totalRecords]="logsTotal"
+      [rowsPerPageOptions]="[25, 50, 100]"
+      [loading]="logsLoading"
+      [showCurrentPageReport]="true"
+      currentPageReportTemplate="{first} - {last} of {totalRecords}"
+      styleClass="p-datatable-sm p-datatable-striped"
+      responsiveLayout="scroll"
+    >
+      <ng-template pTemplate="header">
+        <tr>
+          <th class="text-nowrap">Date &amp; time</th>
+          <th>User</th>
+          <th>Account</th>
+          <th>Module</th>
+          <th>Action</th>
+          <th>Record</th>
+          <th>Description</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-l>
+        <tr>
+          <td class="text-nowrap">
+            {{ l.createdOn | date: "dd MMM y, h:mm a" }}
+          </td>
+          <td>{{ l.userName || "User #" + l.userId }}</td>
+          <td>
+            {{ l.businessName || "—" }}
+            <div class="act-muted">{{ l.accountId }}</div>
+          </td>
+          <td>{{ l.module ? moduleLabel(l.module) : "—" }}</td>
+          <td>
+            <span class="act-tag" [ngClass]="actionClass(l.action)">{{
+              actionLabel(l.action)
+            }}</span>
+            <span
+              class="act-tag tag-danger ms-1"
+              *ngIf="l.status && l.status !== 'SUCCESS'"
+              >{{ l.status }}</span
+            >
+          </td>
+          <td>
+            {{ l.entityName || "—" }}
+            <div class="act-muted">{{ actionLabel(l.entityType) }}</div>
+          </td>
+          <td class="act-desc">{{ l.description || "—" }}</td>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="7" class="text-center act-empty">
+            No activity found for these filters.
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+</div>
+
+<ng-template #deltaTpl let-d let-prev="prev">
+  <span class="act-kpi-sub" *ngIf="d === null">New vs previous period</span>
+  <span class="act-kpi-sub" *ngIf="d !== null">
+    <span [class.act-up]="d > 0" [class.act-down]="d < 0">
+      <i
+        class="pi"
+        [ngClass]="d > 0 ? 'pi-arrow-up' : d < 0 ? 'pi-arrow-down' : 'pi-minus'"
+      ></i>
+      {{ d > 0 ? "+" : "" }}{{ d }}%
+    </span>
+    vs previous ({{ prev | number }})
+  </span>
+</ng-template>

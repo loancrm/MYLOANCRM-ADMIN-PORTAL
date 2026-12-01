@@ -1,4 +1,4 @@
-import { Component, ViewChild } from '@angular/core';
+import { Component, Input, ViewChild } from '@angular/core';
 import { ConfirmationService, MenuItem } from 'primeng/api';
 import { Table } from 'primeng/table';
 import { projectConstantsLocal } from 'src/app/constants/project-constants';
@@ -14,6 +14,8 @@ import { Location } from '@angular/common';
   styleUrl: './subscription-plans.component.scss'
 })
 export class SubscriptionPlansComponent {
+  /** true when rendered as a tab inside Settings (hides the back/title bar). */
+  @Input() embedded = false;
   breadCrumbItems: any = [];
   searchFilter: any = {};
   currentTableEvent: any;

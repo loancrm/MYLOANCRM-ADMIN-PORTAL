@@ -1,6 +1,5 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { UsersComponent } from './users.component';
 import { CreateUsersComponent } from './create-users/create-users.component';
 import { ReactiveFormsModule } from '@angular/forms';
 import { RouterModule, Routes } from '@angular/router';
@@ -12,7 +11,12 @@ import { FormsModule } from '@angular/forms';
 import { InputTextModule } from 'primeng/inputtext';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatButtonModule } from '@angular/material/button';
-const routes: Routes = [{ path: '', component: UsersComponent },
+import { UsersViewModule } from './users-view.module';
+
+// The users list moved into Settings → "Users" tab (old URL redirects there).
+// Create / update forms keep their existing routes.
+const routes: Routes = [
+  { path: '', pathMatch: 'full', redirectTo: '/admin/settings?tab=users' },
   {
     path: 'create',
     loadChildren: () =>
@@ -25,10 +29,7 @@ const routes: Routes = [{ path: '', component: UsersComponent },
   },
 ];
 @NgModule({
-  declarations: [
-    UsersComponent,
-    CreateUsersComponent
-  ],
+  declarations: [CreateUsersComponent],
   imports: [
     CommonModule,
     ReactiveFormsModule,
@@ -40,6 +41,7 @@ const routes: Routes = [{ path: '', component: UsersComponent },
     InputTextModule,
     MatMenuModule,
     MatButtonModule,
+    UsersViewModule,
     [RouterModule.forChild(routes)],
   ]
 })

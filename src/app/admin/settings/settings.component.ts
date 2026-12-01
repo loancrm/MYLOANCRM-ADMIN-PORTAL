@@ -7,6 +7,7 @@ import { LeadsService } from '../leads/leads.service';
 import { ToastService } from 'src/app/services/toast.service';
 import { projectConstantsLocal } from 'src/app/constants/project-constants';
 import { Clipboard } from '@angular/cdk/clipboard'; 
+import { ActivatedRoute, Router } from '@angular/router';
 
 @Component({
   selector: 'app-settings',
@@ -14,6 +15,11 @@ import { Clipboard } from '@angular/cdk/clipboard';
   styleUrls: ['./settings.component.scss']
 })
 export class SettingsComponent implements OnInit {
+  // ── Tabs (?tab=<key> deep-links; old /quick-links, /subscription-plans,
+  //    /users URLs redirect here) ────────────────────────────────────────────
+  readonly tabKeys = ['remarks', 'time-slots', 'payment-links', 'quick-links', 'subscriptions', 'users'];
+  activeTabIndex = 0;
+
 
   // ── Remarks ────────────────────────────────────────────────────────────────
   @ViewChild('remarksTable') remarksTable!: Table;
@@ -97,13 +103,28 @@ export class SettingsComponent implements OnInit {
     private fb: FormBuilder,
     private location: Location,
     private clipboard: Clipboard,
+    private route: ActivatedRoute,
+    private router: Router,
   ) {}
 
   ngOnInit(): void {
+    this.route.queryParamMap.subscribe((params) => {
+      const idx = this.tabKeys.indexOf(params.get('tab') || '');
+      this.activeTabIndex = idx >= 0 ? idx : 0;
+    });
     this.initRemarkForm();
     this.initSlotForm();
     this.loadSlotConfig();
     this.initPlForm();
+  }
+
+  onTabChange(event: any): void {
+    const tab = this.tabKeys[event?.index] || null;
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { tab },
+      replaceUrl: true,
+    });
   }
 
   // ── Form init ──────────────────────────────────────────────────────────────

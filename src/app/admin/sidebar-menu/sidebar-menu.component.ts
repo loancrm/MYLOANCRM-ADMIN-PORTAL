@@ -151,12 +151,8 @@ export class SidebarMenuComponent implements OnChanges {
         route: 'accounts',
         condition: true,
       },
-      {
-        label: 'Subscriptions',
-        icon: 'wallet-cards',
-        route: 'subscription-plans',
-        condition: this.loggedInUserRole === 1,
-      },
+      // Subscriptions (subscription-plans), Users and Quick Links now live as
+      // tabs inside Settings (Settings → Subscriptions / Users / Quick Links).
       {
         label: 'Invoices',
         icon: 'file-text',
@@ -169,6 +165,13 @@ export class SidebarMenuComponent implements OnChanges {
         route: 'payments',
         // Super Admin sees all data; role 2 sees only their assigned accounts
         condition: this.loggedInUserRole === 1 || this.loggedInUserRole === 2,
+      },
+      {
+        // Activity log analytics: active users, top modules/actions, recent activity
+        label: 'Activity Analytics',
+        icon: 'activity',
+        route: 'activity-analytics',
+        condition: true,
       },
       {
         label: 'Contacts',
@@ -216,12 +219,6 @@ export class SidebarMenuComponent implements OnChanges {
       },
 
       {
-        label: 'Users',
-        icon: 'users',
-        route: 'users',
-        condition: this.loggedInUserRole === 1,
-      },
-      {
         label: 'Demos Booked',
         icon: 'user-round-search',
         route: 'demo-bookings',
@@ -235,18 +232,12 @@ export class SidebarMenuComponent implements OnChanges {
         route: 'templates',
         condition: true,
       },
-      {
-        label: 'Master Data',
-        icon: 'database',
-        route: 'master-data',
-        condition: this.loggedInUserRole === 1,
-      },
-      {
-        label: 'Quick Links',
-        icon: 'link',
-        route: 'quick-links',
-        condition: this.loggedInUserRole === 1,
-      },
+      // {
+      //   label: 'Master Data',
+      //   icon: 'database',
+      //   route: 'master-data',
+      //   condition: this.loggedInUserRole === 1,
+      // },
       {
         label: 'Settings',
         icon: 'settings',
