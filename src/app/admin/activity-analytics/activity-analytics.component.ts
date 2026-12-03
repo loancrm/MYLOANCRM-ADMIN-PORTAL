@@ -1,5 +1,5 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
-import { Location } from '@angular/common';
+import { Location, formatDate } from '@angular/common';
 import { Table } from 'primeng/table';
 import { LeadsService } from '../leads/leads.service';
 import { ToastService } from 'src/app/services/toast.service';
@@ -137,7 +137,12 @@ export class ActivityAnalyticsComponent implements OnInit {
 
   /** Range + account params shared by analytics and the logs table. */
   private baseParams(): any | null {
-    const params: any = { range: this.range };
+    // Periods ("Today", "This Week", …) are calendar periods in the viewer's
+    // timezone; the server stores UTC. tzOffset = minutes east of UTC (IST 330).
+    const params: any = {
+      range: this.range,
+      tzOffset: -new Date().getTimezoneOffset(),
+    };
     if (this.range === 'custom') {
       if (!this.fromDate) return null;
       params.fromDate = this.ymd(this.fromDate);
@@ -200,43 +205,36 @@ export class ActivityAnalyticsComponent implements OnInit {
     return Math.round(((current - previous) / previous) * 100);
   }
 
+  /** Same display style as the rest of the page: "03 Dec 2026". */
+  private fmtDate(value: string | Date, pattern = 'dd MMM y'): string {
+    return formatDate(value, pattern, 'en-US');
+  }
+
   get rangeCaption(): string {
     const r = this.data?.range;
-    if (!r) return '';
-    const fmt = (s: string) => {
-      const d = new Date(s.replace(' ', 'T'));
-      return d.toLocaleDateString('en-IN', {
-        day: '2-digit',
-        month: 'short',
-        year: 'numeric',
-      });
-    };
-    // endAt is exclusive (start of next day) for custom ranges
-    const end = new Date(r.endAt.replace(' ', 'T'));
-    if (r.key === 'custom') end.setDate(end.getDate() - 1);
-    const endTxt = end.toLocaleDateString('en-IN', {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
-    });
-    const startTxt = fmt(r.startAt);
+    if (!r?.startUtc || !r?.endUtc) return '';
+    // endUtc is exclusive → step back 1 ms to land on the last included day
+    const end = new Date(new Date(r.endUtc).getTime() - 1);
+    const startTxt = this.fmtDate(r.startUtc);
+    const endTxt = this.fmtDate(end);
+    if (r.key !== 'custom' && startTxt === endTxt) {
+      return `${startTxt}, till ${this.fmtDate(end, 'h:mm a')}`;
+    }
     return startTxt === endTxt ? startTxt : `${startTxt} – ${endTxt}`;
   }
 
+  /** Trend axis labels (buckets are already in the viewer's timezone). */
   private bucketLabel(bucket: string, granularity: string): string {
-    if (granularity === 'hour') return bucket.slice(11, 16);
+    if (granularity === 'hour') {
+      const h = Number(bucket.slice(11, 13));
+      return `${h % 12 || 12} ${h < 12 ? 'AM' : 'PM'}`;
+    }
     if (granularity === 'month') {
       const [y, m] = bucket.split('-').map(Number);
-      return new Date(y, m - 1, 1).toLocaleDateString('en-IN', {
-        month: 'short',
-        year: '2-digit',
-      });
+      return this.fmtDate(new Date(y, m - 1, 1), 'MMM y');
     }
     const [y, m, d] = bucket.split('-').map(Number);
-    return new Date(y, m - 1, d).toLocaleDateString('en-IN', {
-      day: '2-digit',
-      month: 'short',
-    });
+    return this.fmtDate(new Date(y, m - 1, d), 'dd MMM');
   }
 
   private buildCharts(): void {

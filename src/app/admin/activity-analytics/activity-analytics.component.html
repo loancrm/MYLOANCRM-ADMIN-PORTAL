@@ -351,7 +351,7 @@
                 <b>{{ u.actions | number }}</b>
               </td>
               <td class="text-nowrap">
-                {{ u.lastActive | date: "dd MMM, h:mm a" }}
+                {{ u.lastActive | date: "dd MMM y, h:mm a" }}
               </td>
             </tr>
           </ng-template>
@@ -392,7 +392,7 @@
               <td class="text-end">{{ a.users | number }}</td>
               <td class="text-end">{{ a.modulesUsed | number }}</td>
               <td class="text-nowrap">
-                {{ a.lastActive | date: "dd MMM, h:mm a" }}
+                {{ a.lastActive | date: "dd MMM y, h:mm a" }}
               </td>
             </tr>
           </ng-template>
