@@ -177,6 +177,15 @@ export class SocialMediaLeadsComponent implements AfterViewInit {
       this.appliedFilter['assign_to-eq'] = loggedInUserId;
     }
 
+    if (this.loggedInUserRole === 1 && this.selectedAssignFilter.length) {
+      this.appliedFilter['assign_to-in'] = this.selectedAssignFilter.join(',');
+    } else {
+      this.selectedAssignFilter = [];
+    }
+    if (this.selectedDuplicateStatus) {
+      this.appliedFilter['duplicateStatus'] = this.selectedDuplicateStatus;
+    }
+
     if (this.loggedInUserRole === 1) {
       this.loadAssignFilterOptions();
       this.loadSalesUsers();
@@ -270,6 +279,7 @@ export class SocialMediaLeadsComponent implements AfterViewInit {
       delete this.appliedFilter['duplicateStatus'];
     }
 
+    this.saveFiltersToStorage();
     this.loadsocialmediaLeads(this.currentTableEvent);
 
   }
@@ -804,6 +814,7 @@ export class SocialMediaLeadsComponent implements AfterViewInit {
   onGlobalSearchChange(value: string): void {
     if (!value || !value.trim()) {
       this.searchFilter = {};
+      this.saveFiltersToStorage();
       this.reloadTable();
     }
   }
@@ -818,6 +829,7 @@ export class SocialMediaLeadsComponent implements AfterViewInit {
       this.searchFilter = { search: trimmed };
     }
 
+    this.saveFiltersToStorage();
     this.reloadTable();
   }
 
@@ -934,6 +946,12 @@ export class SocialMediaLeadsComponent implements AfterViewInit {
       selectedRegistrationStatus: this.selectedRegistrationStatus,
       selectedEnquiryType: this.selectedEnquiryType,
       selectedDemoStatus: this.selectedDemoStatus,
+      selectedDuplicateStatus: this.selectedDuplicateStatus,
+      // filter-icon popup values (Demo Status, Enquiry Type, Remarks, From/To Date)
+      socialMediaAppliedFilter: this.socialMediaAppliedFilter,
+      // Assigned To multiselect (role 1) + search box
+      selectedAssignFilter: this.selectedAssignFilter,
+      globalSearchValue: (this.searchFilter as any)?.search || '',
     };
     this.localStorageService.setItemOnLocalStorage(this.FILTER_STORAGE_KEY, filters);
   }
@@ -949,6 +967,33 @@ export class SocialMediaLeadsComponent implements AfterViewInit {
     this.selectedDemoStatus = stored.selectedDemoStatus ?? '';  // ✅ ADD THIS
 
     this.selectedDuplicateStatus = stored.selectedDuplicateStatus ?? '';
+
+    // ── Filter-icon popup: keep it applied after visiting a lead profile.
+    //    Only the popup's Reset clears it (applySocialMediaConfigFilters).
+    const popup = stored.socialMediaAppliedFilter;
+    if (popup && typeof popup === 'object' && Object.keys(popup).length) {
+      if (popup['remarkId-eq']) this.appliedFilter['remarkId-eq'] = popup['remarkId-eq'];
+      if (popup['fromDate-eq']) this.appliedFilter['fromDate'] = popup['fromDate-eq'];
+      if (popup['toDate-eq']) this.appliedFilter['toDate'] = popup['toDate-eq'];
+      // Prefill the popup fields; date pickers need Date objects.
+      const display: any = { ...popup };
+      ['fromDate-eq', 'toDate-eq'].forEach((k) => {
+        if (display[k]) {
+          const [y, m, d] = String(display[k]).split('-').map(Number);
+          display[k] = y && m && d ? new Date(y, m - 1, d) : display[k];
+        }
+      });
+      this.socialMediaAppliedFilter = display;
+    }
+
+    // ── Assigned To filter (applied only for role 1, see ngOnInit)
+    this.selectedAssignFilter = Array.isArray(stored.selectedAssignFilter)
+      ? stored.selectedAssignFilter
+      : [];
+
+    // ── Search box
+    this.globalSearchValue = stored.globalSearchValue || '';
+    this.searchFilter = this.globalSearchValue ? { search: this.globalSearchValue } : {};
   }
 
   openBookDemoDialog(lead: any): void {
@@ -1247,6 +1292,7 @@ export class SocialMediaLeadsComponent implements AfterViewInit {
     } else {
       this.appliedFilter['assign_to-in'] = this.selectedAssignFilter.join(',');
     }
+    this.saveFiltersToStorage();
     this.reloadTable();
   }
 
